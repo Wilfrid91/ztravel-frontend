@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import axios from '../utils/axiosInstance'
 import styles from '../styles/VerifyEmail.module.css'
@@ -13,7 +13,7 @@ const VerifyEmail = () => {
   const token = params.get('token')
   const email = params.get('email')
 
-  console.log({ email, email })
+  //console.log({ email, token })
 
   const verify = useCallback(async () => {
     setLoading(true)

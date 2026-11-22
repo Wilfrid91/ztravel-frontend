@@ -136,7 +136,6 @@ export default function RefundMtn() {
      */
     if (!/^\d{9}$/.test(phone)) {
       toast.error('Veuillez entrer un numéro MTN valide de 9 chiffres.')
-
       return
     }
 
@@ -147,7 +146,6 @@ export default function RefundMtn() {
       toast.error(
         'Le Financial Transaction ID doit contenir exactement 40 chiffres.',
       )
-
       return
     }
 

@@ -5,6 +5,8 @@ import { ToastContainer } from 'react-toastify'
 import Login from './auth/Login'
 import Register from './auth/Register'
 import VerifyEmail from './auth/VerifyEmail'
+import ForgotPassword from './auth/ForgotPassword'
+import ResetPassword from './auth/ResetPassword'
 import BusinessApp from './businessapp/BusinessApp'
 
 // ADMIN
@@ -47,6 +49,8 @@ export default function App() {
         <Route path='/login' element={<Login />} />
         <Route path='/register' element={<Register />} />
         <Route path='/verify-email' element={<VerifyEmail />} />
+        <Route path='/forgot-password' element={<ForgotPassword />} />
+        <Route path='/reset-password' element={<ResetPassword />} />
 
         {/* BUSINESS APP */}
         <Route path='/businessapp' element={<BusinessApp />} />
