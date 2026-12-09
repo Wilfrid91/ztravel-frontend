@@ -22,7 +22,11 @@ instance.interceptors.request.use(
       console.log('🆕 Nouveau visitorId créé :', visitorId)
     }
     config.headers['X-Visitor-Id'] = visitorId
-    console.log('📊 VisitorId envoyé :', visitorId)
+
+    if (process.env.REACT_APP_MODE) {
+      console.log('📊 VisitorId envoyé :', visitorId)
+    }
+
     return config
   },
   (error) => Promise.reject(error),
