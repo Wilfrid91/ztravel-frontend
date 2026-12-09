@@ -1,7 +1,9 @@
 import axios from 'axios'
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000'
-console.log('API utilisée :', API_URL)
+if (process.env.REACT_APP_MODE) {
+  console.log('API utilisée :', API_URL)
+}
 
 const instance = axios.create({
   baseURL: API_URL,
@@ -18,8 +20,9 @@ instance.interceptors.request.use(
     if (!visitorId) {
       visitorId = crypto.randomUUID()
       localStorage.setItem('visitorId', visitorId)
-
-      console.log('🆕 Nouveau visitorId créé :', visitorId)
+      if (process.env.REACT_APP_MODE) {
+        console.log('🆕 Nouveau visitorId créé :', visitorId)
+      }
     }
     config.headers['X-Visitor-Id'] = visitorId
 
@@ -85,12 +88,14 @@ instance.interceptors.response.use(
     // Le ?. (optional chaining) évite une erreur si url vaut null ou undefined.
     const isGuestPath = guestPaths.some((p) => url?.includes(p))
 
-    console.log({
-      status,
-      url,
-      isGuestPath,
-      currentPage: window.location.pathname,
-    })
+    if (process.env.REACT_APP_MODE) {
+      console.log({
+        status,
+        url,
+        isGuestPath,
+        currentPage: window.location.pathname,
+      })
+    }
 
     if (status === 401 && !isGuestPath) {
       //window.location.href = '/login'
