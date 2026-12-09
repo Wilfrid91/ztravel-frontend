@@ -125,50 +125,49 @@
   padding: 0.5rem;
 }
 
+.logoSquare {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2f2f2f 100%);
+  border: 1px solid rgba(212, 175, 55, 0.25);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+}
+
+.logoLetter {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #d4af37;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
 /* =========================================
    RESPONSIVE
    ========================================= */
+.navLinks {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
 
-@media (max-width: 600px) {
-  .container {
-    padding: 0 16px;
-  }
-
-  .header {
-    padding: 0 1rem;
-  }
-
-  .navList {
-    padding: 12px 0;
-    flex-wrap: nowrap;
-    gap: 0.75rem;
+@media (max-width: 768px) {
+  .navLinks {
+    display: none; /* la barre ne montre que logo + burger */
   }
 
   .burger {
-    display: block;
+    display: flex; /* visible uniquement sur mobile */
   }
+}
 
-  .navLinks {
-    display: none; /* ✅ cache les liens en mobile */
-  }
-
-  .appSubtitle {
+@media (min-width: 769px) {
+  .burger {
     display: none;
-  }
-
-  .logoSquare,
-  .logoLetter {
-    width: 34px;
-    height: 34px;
-  }
-
-  .appTitle {
-    font-size: 1rem;
-  }
-
-  /* Le CTA devient plus compact */
-  .featureBtn {
-    padding: 8px 12px;
-    font-size: 0.85rem;
   }
 }

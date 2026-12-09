@@ -3,12 +3,14 @@ import { HOME_MENU } from '../data/HomePage.js'
 import styles from '../styles/HomeMain.module.css'
 import Header from '../businessapp/Header.jsx'
 import Footer from '../businessapp/Footer.jsx'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import axios from '../utils/axiosInstance'
 import { toast } from 'react-toastify'
+import { HashLink } from 'react-router-hash-link'
 
 const HomeMain = () => {
   //const activeMenu = MENU_ITEMS.find((item) => item.id === activeNav)
+  // true = menu ouvert, false = fermé.
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const navigate = useNavigate()
   const [isStarting, setIsStarting] = useState(false)
@@ -23,8 +25,10 @@ const HomeMain = () => {
         {}, // corps
         { withCredentials: true }, // options
       )
+      if (process.env.REACT_APP_MODE) {
+        console.log('Token anonyme obtenu :', resp.data)
+      }
 
-      console.log('Token anonyme obtenu :', resp.data)
       navigate('/avd-simulator')
     } catch (err) {
       const status = err.response?.status
@@ -47,7 +51,12 @@ const HomeMain = () => {
   return (
     <div className={styles.homeLayout}>
       {/* Header en pleine largeur */}
-      <Header onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
+      <Header
+        /*  Si le menu était fermé, sidebarOpen vaut false dans cette fonction, même si l'écran a bougé depuis. */
+        onMenuToggle={() => setSidebarOpen(!sidebarOpen)} // !false → true
+        sidebarOpen={sidebarOpen}
+        onSidebarClose={() => setSidebarOpen(false)}
+      />
       {/* Conteneur pour le reste (sidebar + contenu) */}
       <main className={styles.mainContent}>
         <div className={styles.layoutWrapper}>
@@ -60,27 +69,35 @@ const HomeMain = () => {
             />
           )}
 
-          {/*<aside
-          className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ''}`}
-        >
-          <nav className={styles.menu}>
-            <ul className={styles.navList}>
-              {MENU_ITEMS.map(({ id, title }) => (
-                <li key={id} className={styles.navItem}>
-                  <button
-                    className={`${styles.navLink} ${activeNav === id ? styles.active : ''}`}
-                    onClick={() => {
-                      setActiveNav(id)
-                      setSidebarOpen(false) // ← referme le panneau après choix
-                    }}
-                  >
-                    {title}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </aside>*/}
+          {/* La sidebar vit ici */}
+          <aside
+            className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ''}`}
+          >
+            <nav className={styles.sidebarNav}>
+              <HashLink
+                smooth
+                to='#services'
+                className={styles.sidebarLink}
+                onClick={() => setSidebarOpen(false)}
+              >
+                Nos services
+              </HashLink>
+              <Link
+                to='/free-contact'
+                className={styles.sidebarLink}
+                onClick={() => setSidebarOpen(false)}
+              >
+                Nous contacter
+              </Link>
+              <Link
+                to='/register'
+                className={styles.sidebarLink}
+                onClick={() => setSidebarOpen(false)}
+              >
+                S'inscrire gratuitement
+              </Link>
+            </nav>
+          </aside>
           {/* Colonne droite */}
           <section className={styles.container}>
             <div className={styles.hero}>
@@ -98,6 +115,7 @@ const HomeMain = () => {
                   </strong>{' '}
                   en quelques clics
                 </h1>
+
                 <p>
                   Simulez instantanément les droits et taxes à l'importation
                   dans l'espace CEDEAO, à partir des tarifs officiels du Système
@@ -135,6 +153,14 @@ const HomeMain = () => {
                   <span className={styles.lab}>Droits + taxes estimés</span>
                   <span className={styles.val}>≈ 245 000 XOF</span>
                 </div>
+
+                <button
+                  onClick={getAnonymousToken}
+                  disabled={isStarting}
+                  className={`${styles.simulatorBtnAccent} ${styles.simulatorBtn} `}
+                >
+                  {isStarting ? 'Chargement...' : 'Démarrer une simulation'}
+                </button>
               </div>
             </div>
           </section>
@@ -148,13 +174,15 @@ const HomeMain = () => {
                 <div className={styles.featuresGrid}>
                   <div className={styles.step}>
                     <div className={styles.num}>1</div>
-                    <h3 className={styles.featureTitle}>
-                      Décrivez votre produit
-                    </h3>
-                    <span>
-                      Saisissez la nature du bien ou son code SH, la liste des
-                      produits est générée automatiquement
-                    </span>
+                    <div className={styles.featureContent}>
+                      <h3 className={styles.featureTitle}>
+                        Décrivez votre produit
+                      </h3>
+                      <span>
+                        Saisissez la nature du bien ou son code SH, la liste des
+                        produits est générée automatiquement
+                      </span>
+                    </div>
                   </div>
 
                   <div className={styles.step}>
@@ -188,9 +216,9 @@ const HomeMain = () => {
           </section>
           <section className={styles.container} id='services'>
             <div>
-              <h1 className={styles.heroTitle}>
+              <h2 className={styles.heroTitle}>
                 Simplifiez vos importations depuis la Chine et à l'international
-              </h1>
+              </h2>
               <div className={styles.featuresGrid}>
                 {HOME_MENU.map(({ icon, title, text }) => (
                   <div key={title} className={styles.featureCard}>

@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import axios from '../utils/axiosInstance'
-import GuideRenderer from './components/GuideRendererAvd'
+import GuideRenderer from './components/GuideRendererV1'
 import ProductForm from './ProductForm'
 import VehicleForm from './VehicleForm'
 import Header from './HeaderMetier'
@@ -195,7 +195,6 @@ const AVDSimulator = () => {
   //console.log('🟣 Parent render')
   //console.log('AVDSimulator mounted')
   const navigate = useNavigate()
-  const location = useLocation()
 
   const { user } = useAuth()
   const [activeTab, setActiveTab] = useState('TAB1')
@@ -242,12 +241,21 @@ const AVDSimulator = () => {
 
   // TAB1 - Guide utilisateur
   useEffect(() => {
-    if (!user || !location.pathname.startsWith('/avd-simulator')) return
+    if (!user) return
+    let isMounted = true
     const fetchTab1 = async () => {
       setLoading(true)
       try {
         const response = await axios.get('/api/v1/business/user-guide')
-        setTab1Data(Array.isArray(response.data) ? response.data : [])
+        let tab1AVDSimulator = null
+
+        // Cas 2 : API → { title, image, sections }
+        if (response.data?.sections) {
+          tab1AVDSimulator = response.data
+        }
+        if (isMounted) {
+          setTab1Data(tab1AVDSimulator)
+        }
       } catch (err) {
         setError(err.response?.data?.error || err.message)
       } finally {
@@ -255,20 +263,34 @@ const AVDSimulator = () => {
       }
     }
     fetchTab1()
-  }, [user, location.pathname])
+    return () => {
+      isMounted = false
+    }
+  }, [user])
 
   // TAB2
   useEffect(() => {
-    if (!user || !location.pathname.startsWith('/avd-simulator')) return
+    if (!user) return
+    let isMounted = true
     const fetchTab2 = async () => {
       setLoading(true)
       try {
         const response = await axios.get('/api/v1/business/simulator-tab2')
-        setTab2Data(
-          Array.isArray(response.data)
-            ? response.data
-            : response.data?.data || [],
-        )
+        if (process.env.REACT_APP_MODE) {
+          console.log(
+            'Récupération des données de TAB2 AVD simulator',
+            response.data,
+          )
+        }
+        let tab2AVDSimulator = null
+
+        // Cas 2 : API → { title, image, sections }
+        if (response.data?.sections) {
+          tab2AVDSimulator = response.data
+        }
+        if (isMounted) {
+          setTab2Data(tab2AVDSimulator)
+        }
       } catch (err) {
         setError(err.response?.data?.error || err.message)
       } finally {
@@ -276,20 +298,36 @@ const AVDSimulator = () => {
       }
     }
     fetchTab2()
-  }, [user, location.pathname])
+    return () => {
+      isMounted = false
+    }
+  }, [user])
 
   // TAB3
   useEffect(() => {
-    if (!user || !location.pathname.startsWith('/avd-simulator')) return
+    if (!user) return
+    let isMounted = true
     const fetchTab3 = async () => {
       setLoading(true)
       try {
         const response = await axios.get('/api/v1/business/simulator-tab3')
-        setTab3Data(
-          Array.isArray(response.data)
-            ? response.data
-            : response.data?.data || [],
-        )
+        if (process.env.REACT_APP_MODE) {
+          console.log(
+            'Récupération des données de TAB3 AVD simulator',
+            response.data,
+          )
+        }
+
+        let tab3AVDSimulator = null
+
+        // Cas 2 : API → { title, image, sections }
+        if (response.data?.sections) {
+          tab3AVDSimulator = response.data
+        }
+
+        if (isMounted) {
+          setTab3Data(tab3AVDSimulator)
+        }
       } catch (err) {
         setError(err.response?.data?.error || err.message)
       } finally {
@@ -297,7 +335,10 @@ const AVDSimulator = () => {
       }
     }
     fetchTab3()
-  }, [user, location.pathname])
+    return () => {
+      isMounted = false
+    }
+  }, [user])
 
   /**
    * Gère la sauvegarde du pdf durablement

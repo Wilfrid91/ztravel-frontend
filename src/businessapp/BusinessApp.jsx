@@ -6,10 +6,9 @@ import Header from './HeaderMetier'
 import Footer from './Footer'
 import Sidebar from './Sidebar'
 import { clientMenus } from '../data/clientMenus'
-import GuideRenderer from './components/GuideRenderer'
+import GuideRenderer from './components/GuideRendererV1'
 import ProductCatalog from './components/ProductCatalog'
 import ContactForm from './ContactForm'
-import CGUForm from './components/CGUForm'
 import PaymentModal from './components/PaymentModal'
 import MobileMoneyMtn from './components/MobileMoneyMtn'
 import MobileMoneyFedapay from './components/MobileMoneyFedapay'
@@ -24,7 +23,6 @@ import styles from '../styles/BusinessApp.module.css'
 
 const BusinessApp = () => {
   const navigate = useNavigate()
-  const location = useLocation()
   const { user, logoutUser } = useAuth()
   const [activeNav, setActiveNav] = useState('TAB1')
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -36,7 +34,6 @@ const BusinessApp = () => {
   const [tab2Data, setTab2Data] = useState([])
   const [tab3Data, setTab3Data] = useState([])
   const [tab4Data, setTab4Data] = useState({})
-  const [tab6Data, setTab6Data] = useState([])
   const [transactions, setTransactions] = useState([])
   const [tokens, setTokens] = useState([])
   const [recus, setRecus] = useState(null)
@@ -64,62 +61,36 @@ const BusinessApp = () => {
   // Redirection si non connecté
   useEffect(() => {
     if (!user) {
-      navigate('/login')
+      navigate('/')
     }
   }, [user, navigate])
 
   // Chargement des données TAB1
   useEffect(() => {
-    if (!user || !location.pathname.startsWith('/businessapp')) return
-
+    if (!user) return
+    let isMounted = true
     const fetchTab1 = async () => {
       setLoading(true)
       setError(null)
 
       try {
-        console.log('🔍 Récupération des données TAB1...')
-
         const response = await axios.get('/api/v1/business/tab1-data')
-
-        console.log('📦 Réponse TAB1 reçue:', response.data)
-
-        let guideData = null
-
-        // Cas 1 : API → { guide: [ { title, image, sections } ] }
-        if (response.data?.guide?.[0]) {
-          guideData = response.data.guide[0]
+        if (process.env.REACT_APP_MODE) {
+          console.log('📦 Données TAB1 reçue du serveur:', response.data)
         }
 
-        // Cas 2 : API → { title, image, sections }
-        else if (response.data?.sections) {
-          guideData = response.data
+        const data = response.data
+
+        if (
+          !data ||
+          !Array.isArray(data.sections) ||
+          data.sections.length === 0
+        ) {
+          throw new Error('Le guide reçu ne contient aucune section')
         }
-
-        // Cas 3 : API → tableau de sections directement
-        else if (Array.isArray(response.data)) {
-          guideData = {
-            title: null,
-            image: null,
-            sections: response.data,
-          }
+        if (isMounted) {
+          setTab1Data(data)
         }
-
-        // Cas 4 : checklist
-        else if (response.data?.checklist?.[0]) {
-          const checklistItem = response.data.checklist[0]
-
-          guideData = {
-            ...checklistItem,
-            sections: checklistItem.sections || [],
-          }
-        }
-
-        //console.log('✅ GUIDE TAB1:', guideData)
-        //console.log('📝 TITRE:', guideData?.title)
-        //console.log('🖼️ IMAGE:', guideData?.image)
-        //console.log('📚 SECTIONS:', guideData?.sections)
-
-        setTab1Data(guideData)
       } catch (err) {
         console.error('❌ Erreur récupération TAB1:', err)
         setError(
@@ -133,99 +104,93 @@ const BusinessApp = () => {
     }
 
     fetchTab1()
-  }, [user, location.pathname])
+    return () => {
+      isMounted = false
+    }
+  }, [user])
 
   // Chargement TAB2
   useEffect(() => {
-    if (!user || !location.pathname.startsWith('/businessapp')) return
+    if (!user) return
+    let isMounted = true
     const fetchTab2 = async () => {
       setLoading(true)
       setError(null)
 
       try {
-        console.log('🔍 Récupération des données TAB2...')
         const response = await axios.get('/api/v1/business/tab2-data')
-        console.log('📦 Données TAB2 reçues:', response.data)
-        let data = []
-        if (Array.isArray(response.data)) {
-          // API renvoie directement le tableau
-          data = response.data
-        } else if (Array.isArray(response.data?.data)) {
-          data = response.data.data
-        } else if (response.data?.data) {
-          data = [response.data.data]
-        } else if (Array.isArray(response.data?.checklist)) {
-          data = response.data.checklist
-        } else if (response.data?.checklist) {
-          data = [response.data.checklist]
-        } else if (
-          typeof response.data === 'object' &&
-          response.data !== null
+        if (process.env.REACT_APP_MODE) {
+          console.log('📦 Données TAB2 reçue du serveur:', response.data)
+        }
+        const data = response.data
+
+        if (
+          !data ||
+          !Array.isArray(data.sections) ||
+          data.sections.length === 0
         ) {
-          data = [response.data]
+          throw new Error('TAB2 du business app ne contient aucune section')
         }
-
-        console.log('✅ Données TAB2 extraites:', data)
-        console.log('📊 Nombre de sections TAB2:', data.length)
-
-        setTab2Data(data)
+        if (isMounted) {
+          setTab2Data(data)
+        }
       } catch (err) {
-        console.error('❌ Erreur TAB2:', err)
-
-        if (err.message?.includes('Failed to fetch')) {
-          setError('Le serveur est indisponible.')
-        } else {
-          setError(err.message)
-        }
+        console.error('❌ Erreur récupération TAB2:', err)
+        setError(
+          err.response?.data?.message ||
+            err.message ||
+            'Erreur lors du chargement des données',
+        )
       } finally {
         setLoading(false)
       }
     }
 
     fetchTab2()
-  }, [user, location.pathname])
+    return () => {
+      isMounted = false
+    }
+  }, [user])
 
   // Chargement TAB3 (douane)
   useEffect(() => {
-    if (!user || !location.pathname.startsWith('/businessapp')) return
+    if (!user) return
+    let isMounted = true
 
     const fetchTab3 = async () => {
       setLoading(true)
       setError(null)
 
       try {
-        console.log('🔍 Récupération des données TAB3...')
         const response = await axios.get('/api/v1/business/customs-data')
-        console.log('📦 Données TAB3 reçues:', response.data)
+        if (process.env.REACT_APP_MODE) {
+          console.log(
+            '📦 Données du guide douane reçue du serveur:',
+            response.data,
+          )
+        }
 
-        let data = null
+        let data = response.data
 
         // API TAB3 → objet guide directement
         if (
-          response.data &&
-          typeof response.data === 'object' &&
-          !Array.isArray(response.data) &&
-          Array.isArray(response.data.sections)
+          !data ||
+          !Array.isArray(data.sections) ||
+          data.sections.length === 0
         ) {
-          data = response.data
+          throw new Error('TAB3 du business app ne contient aucune section')
         }
 
-        // Si jamais l'API renvoie un tableau
-        else if (Array.isArray(response.data)) {
-          data = response.data
+        if (process.env.REACT_APP_MODE) {
+          console.log('✅ Données TAB3 extraites:', data)
+          console.log('📝 Titre TAB3:', data?.title)
+          console.log('🖼️ Image TAB3:', data?.image)
+          console.log('📚 Sections TAB3:', data?.sections)
         }
 
-        // Fallback
-        else if (response.data?.data) {
-          data = response.data.data
+        if (isMounted) {
+          setTab3Data(data)
         }
-
-        console.log('✅ Données TAB3 extraites:', data)
-        console.log('📝 Titre TAB3:', data?.title)
-        console.log('🖼️ Image TAB3:', data?.image)
-        console.log('📚 Sections TAB3:', data?.sections)
-
-        setTab3Data(data)
       } catch (err) {
         console.error('❌ Erreur TAB3:', err)
 
@@ -240,11 +205,15 @@ const BusinessApp = () => {
     }
 
     fetchTab3()
-  }, [user, location.pathname])
+    return () => {
+      isMounted = false
+    }
+  }, [user])
 
   // Chargement TAB4 (catalogue)
+
   useEffect(() => {
-    if (!user || !location.pathname.startsWith('/businessapp')) return
+    if (!user) return
 
     let isMounted = true
 
@@ -253,13 +222,14 @@ const BusinessApp = () => {
       setError(null)
 
       try {
-        console.log('🔍 Récupération du catalogue produits...')
         const response = await axios.get('/api/v1/business/business-app-data')
-        /*console.log('📦 Réponse catalogue reçue:', response.data)
-        console.log(
-          'Réponse catalogue reçue:',
-          Object.keys(response.data ?? {}),
-        ) */
+        if (process.env.REACT_APP_MODE) {
+          console.log('📦 Réponse catalogue reçue du serveur:', response.data)
+          console.log(
+            'Réponse catalogue reçue:',
+            Object.keys(response.data ?? {}),
+          )
+        }
 
         // ??(nullish coalescing) au lieu des if/else if => si ce qui est à gauche est null ou undefined, prends ce qui est à droite ».
         // Le chaînage optionnel ?. => si response.data vaut undefined ou null, l'expression s'arrête là et renvoie undefined sans lever d'erreur
@@ -283,7 +253,10 @@ const BusinessApp = () => {
           grouped[cat][menu].push(product)
         })
 
-        console.log('✅ Catalogue groupé:', Object.keys(grouped))
+        if (process.env.REACT_APP_MODE) {
+          console.log('✅ Catalogue groupé:', Object.keys(grouped))
+        }
+
         if (!isMounted) return
         setTab4Data(grouped)
       } catch (err) {
@@ -310,75 +283,16 @@ const BusinessApp = () => {
     }
 
     fetchCatalog()
-
+    // Demontage
     return () => {
       isMounted = false
     }
-  }, [user, location.pathname]) //Fin useEffect()
-
-  // Chargement TAB6 (guide utilisateur)
-  useEffect(() => {
-    if (!user || !location.pathname.startsWith('/businessapp')) return
-
-    let isMounted = true
-
-    const fetchTab6 = async () => {
-      setLoading(true)
-      setError(null)
-
-      try {
-        console.log('🔍 Récupération du guide utilisateur TAB6')
-        // ✅ Correction de l'URL - enlever /avd-simulator
-        const response = await axios.get('/api/v1/business/user-guide')
-        console.log('📦 Guide utilisateur reçue TAB6:', response.data)
-
-        /*console.log(
-          'Réponse catalogue reçue: TAB6',
-          Object.keys(response.data ?? {}),
-        )*/
-
-        // ✅ Extraction des données avec plusieurs fallbacks
-        const data = Array.isArray(response.data) ? response.data : []
-
-        console.log('✅ Données guide extraites:', data)
-        if (!isMounted) return
-        setTab6Data(data)
-      } catch (err) {
-        if (!isMounted) return
-        console.error('❌ Erreur guide utilisateur:', err)
-
-        if (
-          err.message.includes('Failed to fetch') ||
-          err.message.includes('ERR_CONNECTION_REFUSED')
-        ) {
-          setError("Le serveur est indisponible. Vérifie qu'il est démarré.")
-        } else if (err.response?.status === 404) {
-          setError(
-            "La route /api/v1/business/user-guide n'existe pas sur le serveur.",
-          )
-        } else if (err.response?.status === 401) {
-          setError('Session expirée. Veuillez vous reconnecter.')
-        } else {
-          setError(
-            err.response?.data?.msg || err.message || 'Une erreur est survenue',
-          )
-        }
-      } finally {
-        if (isMounted) setLoading(false)
-      }
-    }
-
-    fetchTab6()
-
-    return () => {
-      isMounted = false
-    }
-  }, [user, location.pathname])
+  }, [user]) //Fin useEffect()
 
   // Chargement transactions
   useEffect(() => {
     if (!user) return
-
+    let isMounted = true
     const fetchTransactions = async () => {
       setLoading(true)
       setError(null)
@@ -386,11 +300,17 @@ const BusinessApp = () => {
         const response = await axios.get(
           `/api/v1/payment/users/${user.userId}/transactions`,
         )
-        //console.log('Transactions récupérées :', response.data)
+        if (process.env.REACT_APP_MODE) {
+          console.log('Transactions récupérées :', response.data)
+        }
+
         const data = Array.isArray(response.data)
           ? response.data
           : response.data?.transactions || []
-        setTransactions(data)
+
+        if (isMounted) {
+          setTransactions(data)
+        }
       } catch (err) {
         console.error('❌ Erreur transactions:', err)
         if (err.response?.status === 401) {
@@ -403,12 +323,15 @@ const BusinessApp = () => {
       }
     }
     fetchTransactions()
+    return () => {
+      isMounted = false
+    }
   }, [user])
 
   // Chargement jetons
   useEffect(() => {
     if (!user) return
-
+    let isMounted = true
     const fetchTokens = async () => {
       setLoading(true)
       setError(null)
@@ -425,8 +348,9 @@ const BusinessApp = () => {
         } else if (Array.isArray(response.data)) {
           tokenData = response.data
         }
-
-        setTokens(tokenData.filter(Boolean))
+        if (isMounted) {
+          setTokens(tokenData.filter(Boolean))
+        }
       } catch (err) {
         console.error('❌ Erreur jetons:', err)
         if (err.response?.status === 401) {
@@ -439,9 +363,13 @@ const BusinessApp = () => {
       }
     }
     fetchTokens()
+    return () => {
+      isMounted = false
+    }
   }, [user])
 
   useEffect(() => {
+    let isMounted = true
     const fetchReference = async () => {
       try {
         const res = await axios.get(
@@ -457,19 +385,22 @@ const BusinessApp = () => {
         const detail = await axios.get(
           `/api/v1/payment/fedapay/${lastApproved.transactionId}`,
         )
-        setTicketReference(detail.data.referenceId)
+        if (isMounted) {
+          setTicketReference(detail.data.referenceId)
+        }
       } catch (err) {
         console.error('Erreur récupération référence:', err)
       }
     }
     if (user?.userId) fetchReference()
+    return () => {
+      isMounted = false
+    }
   }, [user])
 
   // Récupérer le recu de paiement
   const handleDownloadTicket = async () => {
-    if (!user || !location.pathname.startsWith('/businessapp')) {
-      return
-    }
+    if (!user) return
 
     if (!ticketReference) {
       console.error('Référence du ticket absente')
@@ -505,7 +436,6 @@ const BusinessApp = () => {
       document.body.appendChild(link)
       link.click()
       link.remove()
-
       setRecus(`ticket-${ticketReference}.pdf`)
     } catch (error) {
       console.error('Erreur téléchargement du ticket PDF :', error)
@@ -693,7 +623,10 @@ const BusinessApp = () => {
    */
   useEffect(
     () => () => {
-      console.log('pollingRef.current', pollingRef.current)
+      if (process.env.REACT_APP_MODE) {
+        console.log('pollingRef.current', pollingRef.current)
+      }
+
       if (pollingRef.current) clearInterval(pollingRef.current)
     },
     [],
@@ -770,7 +703,9 @@ const BusinessApp = () => {
         <MobileMoneyMtn
           onClose={() => setShowMtnModal(false)}
           onDataReceived={(data) => {
-            console.log('CALLBACK RECU', data)
+            if (process.env.REACT_APP_MODE) {
+              console.log('CALLBACK RECU', data)
+            }
             setPaymentData(data) // referenceId
             setShowMtnModal(false)
 

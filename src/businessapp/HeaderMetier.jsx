@@ -22,10 +22,10 @@ const Header = ({ onMenuToggle }) => {
       </button>
       <div className={styles.logoBlock} onClick={() => handleLogout()}>
         <div className={styles.logoSquare}>
-          <span className={styles.logoLetter}>Z</span>
+          <span className={styles.logoLetter}>TC</span>
         </div>
         <div className={styles.logoText}>
-          <div className={styles.appTitle}>zTravel Consulting ©</div>
+          <div className={styles.appTitle}>Travel Consulting ©</div>
           <div className={styles.appSubtitle}>Simuler avant d'acheter !</div>
         </div>
       </div>

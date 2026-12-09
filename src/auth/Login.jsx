@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'react-toastify'
 import { useAuth } from '../context/AuthContext'
@@ -12,6 +12,8 @@ const Login = () => {
   const { saveUser } = useAuth()
   const { alert, showAlert, loading, setLoading, hideAlert } = useAlert()
   const [form, setForm] = useState({ email: '', password: '' })
+
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
@@ -48,7 +50,7 @@ const Login = () => {
   return (
     <div className={styles.container}>
       <div className={styles.left}>
-        <h2 className={styles.title}>SIMUDOUANE.COM</h2>
+        <h2 className={styles.title}>simudouane.com</h2>
         <h2 className={styles.subtitle}>Simuler avant d'acheter !</h2>
       </div>
       <div className={styles.right}>

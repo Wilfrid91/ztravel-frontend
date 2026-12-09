@@ -1,6 +1,5 @@
 import { forwardRef, useMemo, useState } from 'react'
 import styles from '../styles/ProductForm.module.css'
-//import ProductRow from './ProductRow'
 
 const CURRENCIES = ['EUR', 'USD', 'CAD', 'CHF', 'GBP', 'XOF', 'XAF']
 const INCOTERMS = ['EXW', 'FOB', 'CIF', 'CFR']

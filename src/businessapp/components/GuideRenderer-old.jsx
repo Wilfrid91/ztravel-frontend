@@ -207,7 +207,6 @@ const GuideRenderer = ({ data, error }) => {
   //console.log('DATA COMPLETE:', data)
 
   const isArrayData = Array.isArray(data)
-
   const guideTitle = isArrayData ? null : data?.title
   const guideImage = isArrayData ? null : data?.image
 
@@ -360,6 +359,7 @@ const GuideRenderer = ({ data, error }) => {
             </div>
           )}
           {section.steps && <Steps steps={section.steps} />}
+
           {section.subsections &&
             Array.isArray(section.subsections) &&
             section.subsections.length > 0 && (
@@ -429,7 +429,7 @@ const GuideRenderer = ({ data, error }) => {
                 ))}
               </div>
             )}
-          {idx < sections.length - 1 && <hr className={styles.divider} />}
+          {/*{idx < sections.length - 1 && <hr className={styles.divider} />}*/}
         </section>
       ))}
 

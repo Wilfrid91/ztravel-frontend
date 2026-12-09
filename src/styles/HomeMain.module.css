@@ -6,6 +6,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  color: var(--surface); /* ou autre, selon le design de cette page */
   /* ⚠️ On retire background: var(--surface) */
   /* L'image de fond sera sur .mainContent, pas ici */
 }
@@ -17,7 +18,14 @@
 .mainContent {
   flex: 1; /* pousse le footer en bas */
   position: relative;
-  background-image: url('/public/images/background.jpeg'); /* ← votre image */
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(76, 29, 149, 0.92),
+      /* violet-bleu foncé */ rgba(67, 56, 202, 0.88),
+      /* indigo */ rgba(14, 165, 233, 0.85) /* sky-500 */
+    ),
+    url('/public/images/background.jpg'); /* ← votre image */
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -44,6 +52,7 @@
   max-width: 1080px;
   margin: 0 auto;
   padding: 0 20px;
+  /* background-color: brown; */
 }
 
 .hero {
@@ -51,20 +60,29 @@
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
   gap: 40px;
-  align-items: center;
+  align-items: start;
 }
+
+.heroText {
+}
+
 .hero h1 {
-  font-size: 2.1rem;
-  line-height: 1.2;
-  margin: 0 0 14px;
+  font-size: var(--text-3xl);
+  font-family: var(--font);
+  color: var(--surface);
+  font-weight: 600;
+  line-height: 1.6;
+  margin: 0 0 24px;
 }
 .hero h1 em {
   color: var(--bleu);
   font-style: normal;
 }
 .hero p {
-  color: var(--gris);
-  font-size: 1.05rem;
+  font-size: var(--text-2xl);
+  font-family: var(--font);
+  color: var(--focus-ring);
+  font-weight: 600;
   line-height: 1.6;
   margin: 0 0 24px;
 }
@@ -79,13 +97,11 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-
   padding: 10px 14px;
   border: 1px solid #e5e5e5;
   border-radius: 8px;
   background: #ffffff;
   color: #1a3c8e;
-
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -96,8 +112,54 @@
   line-height: 1;
 }
 
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 280px;
+  background: #fff;
+  z-index: var(--z-overlay, 30);
+  transform: translateX(-100%);
+  transition: transform var(--transition, 150ms ease);
+  padding: 80px 20px 20px; /* 80px : passe sous le header */
+}
+
+.sidebarOpen {
+  transform: translateX(0);
+}
+
+.sidebarNav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebarLink {
+  padding: 12px 8px;
+  color: var(--text-primary, #0f172a);
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 8px;
+}
+
+.sidebarLink:hover {
+  background: var(--surface-soft, #f1f5f9);
+}
+
+/* L'overlay que vous avez déjà */
 .sidebarOverlay {
-  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: calc(var(--z-overlay, 30) - 1);
+  border: none;
+  cursor: pointer;
+}
+
+/* ---------- État actif (menu ouvert) ---------- */
+.sidebarOverlayActive {
+  opacity: 1;
 }
 
 /* =========================================
@@ -180,8 +242,13 @@
   padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   transition: box-shadow 0.2s ease;
+  margin-top: 8px; /* ajustement fin */
+}
+.featureCardSimulator h2 {
+  margin-top: 0; /* remonte le titre */
+  margin-bottom: 4px; /* optionnel */
 }
 
 .featureCard {
@@ -199,6 +266,10 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 0.5rem;
+}
+
+.featureContent span {
+  font-size: 1.1rem;
 }
 
 .featureCard:hover {
@@ -220,7 +291,7 @@
 }
 
 .featureTitle {
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   margin: 0;
 }
 
@@ -250,12 +321,31 @@
 
 .featureBtnAccent {
   background: var(--accent);
-  color: #111;
+  color: #f9f7f7;
 }
 
 .titleColor {
-  color: var(--warning);
+  color: var(--or);
 }
+
+.simulatorBtn {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: var(--bleu);
+  color: var(--or);
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: opacity 0.2s ease;
+  font-size: 1.1rem; /* ↑ taille du texte */
+}
+
+.simulatorBtnAccent {
+  background: var(--bleu);
+  color: var(--or);
+}
+
 /* =========================================
    SECTION SIMULATEUR — PLEINE LARGEUR
    ========================================= */
@@ -283,7 +373,7 @@
 }
 
 .cta p {
-  color: #cfe0fa;
+  color: var(--bg-page);
   font-size: 1.1rem;
   margin: 0 0 24px;
   line-height: 1.5;
@@ -313,9 +403,10 @@
   margin-bottom: 24px;
 }
 .badge {
+  font-family: var(--font);
+  font-size: var(--text-base);
+  color: var(--text-primary);
   background: var(--primary-soft);
-  color: var(--bleu);
-  font-size: 0.8rem;
   font-weight: 600;
   padding: 6px 12px;
   border-radius: 999px;
@@ -333,28 +424,34 @@
 .steps .lead,
 .features .lead {
   text-align: center;
-  color: var(--gris);
-  margin: 0 0 32px;
+  color: var(--bg-page);
+  margin: 0 0 16px;
+  font-size: 1.4rem;
 }
 
 .step {
-  /*background: #fff;*/
   border: 1px solid #e5e7eb;
   border-radius: 14px;
   padding: 22px;
+  display: flex; /* numéro + contenu sur la même ligne */
+  align-items: flex-start; /* le numéro s'aligne en haut, face au titre */
+  gap: 14px;
 }
+
 .num {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--bleu);
+  background: var(--or);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  margin-bottom: 12px;
+  flex-shrink: 0; /* le cercle ne se déforme jamais */
+  /* margin-bottom: 12px supprimé : il ne sert plus, les colonnes sont côte à côte */
 }
+
 .step h4 {
   margin: 0 0 6px;
   font-size: 1rem;
@@ -406,8 +503,8 @@
   margin-top: 8px;
 }
 .result .lab {
-  font-size: 1rem;
-  color: var(--gris);
+  font-size: 1.4rem;
+  color: var(--primary-soft);
   font-weight: 600;
 }
 .result .val {

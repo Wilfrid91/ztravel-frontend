@@ -86,7 +86,6 @@ export default function UserCgu() {
 
           <div>
             <h1>Conditions Générales d'Utilisation</h1>
-
             <p>Vérifiez l'acceptation des CGU d'un utilisateur.</p>
           </div>
         </div>

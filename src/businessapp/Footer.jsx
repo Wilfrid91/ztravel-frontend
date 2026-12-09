@@ -4,7 +4,7 @@ import styles from '../styles/Footer.module.css'
 const Footer = () => {
   return (
     <footer className={styles.footer}>
-      <p>© 2026 zTravel Consulting — Tous droits réservés · simudouane.com</p>
+      <p>© 2026 Travel Consulting — Tous droits réservés · simudouane.com</p>
     </footer>
   )
 }
