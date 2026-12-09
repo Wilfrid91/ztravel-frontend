@@ -276,7 +276,7 @@ const AVDSimulator = () => {
       setLoading(true)
       try {
         const response = await axios.get('/api/v1/business/simulator-tab2')
-        if (process.env.REACT_APP_MODE) {
+        if (process.env.REACT_APP_MODE === 'development') {
           console.log(
             'Récupération des données de TAB2 AVD simulator',
             response.data,
@@ -311,7 +311,7 @@ const AVDSimulator = () => {
       setLoading(true)
       try {
         const response = await axios.get('/api/v1/business/simulator-tab3')
-        if (process.env.REACT_APP_MODE) {
+        if (process.env.REACT_APP_MODE === 'development') {
           console.log(
             'Récupération des données de TAB3 AVD simulator',
             response.data,

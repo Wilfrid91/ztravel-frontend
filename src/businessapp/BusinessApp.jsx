@@ -75,7 +75,7 @@ const BusinessApp = () => {
 
       try {
         const response = await axios.get('/api/v1/business/tab1-data')
-        if (process.env.REACT_APP_MODE) {
+        if (process.env.REACT_APP_MODE === 'development') {
           console.log('📦 Données TAB1 reçue du serveur:', response.data)
         }
 
@@ -119,7 +119,7 @@ const BusinessApp = () => {
 
       try {
         const response = await axios.get('/api/v1/business/tab2-data')
-        if (process.env.REACT_APP_MODE) {
+        if (process.env.REACT_APP_MODE === 'development') {
           console.log('📦 Données TAB2 reçue du serveur:', response.data)
         }
         const data = response.data
@@ -163,7 +163,7 @@ const BusinessApp = () => {
 
       try {
         const response = await axios.get('/api/v1/business/customs-data')
-        if (process.env.REACT_APP_MODE) {
+        if (process.env.REACT_APP_MODE === 'development') {
           console.log(
             '📦 Données du guide douane reçue du serveur:',
             response.data,
@@ -181,7 +181,7 @@ const BusinessApp = () => {
           throw new Error('TAB3 du business app ne contient aucune section')
         }
 
-        if (process.env.REACT_APP_MODE) {
+        if (process.env.REACT_APP_MODE === 'development') {
           console.log('✅ Données TAB3 extraites:', data)
           console.log('📝 Titre TAB3:', data?.title)
           console.log('🖼️ Image TAB3:', data?.image)
@@ -223,7 +223,7 @@ const BusinessApp = () => {
 
       try {
         const response = await axios.get('/api/v1/business/business-app-data')
-        if (process.env.REACT_APP_MODE) {
+        if (process.env.REACT_APP_MODE === 'development') {
           console.log('📦 Réponse catalogue reçue du serveur:', response.data)
           console.log(
             'Réponse catalogue reçue:',
@@ -253,7 +253,7 @@ const BusinessApp = () => {
           grouped[cat][menu].push(product)
         })
 
-        if (process.env.REACT_APP_MODE) {
+        if (process.env.REACT_APP_MODE === 'development') {
           console.log('✅ Catalogue groupé:', Object.keys(grouped))
         }
 
@@ -300,7 +300,7 @@ const BusinessApp = () => {
         const response = await axios.get(
           `/api/v1/payment/users/${user.userId}/transactions`,
         )
-        if (process.env.REACT_APP_MODE) {
+        if (process.env.REACT_APP_MODE === 'development') {
           console.log('Transactions récupérées :', response.data)
         }
 
@@ -623,7 +623,7 @@ const BusinessApp = () => {
    */
   useEffect(
     () => () => {
-      if (process.env.REACT_APP_MODE) {
+      if (process.env.REACT_APP_MODE === 'development') {
         console.log('pollingRef.current', pollingRef.current)
       }
 
@@ -703,7 +703,7 @@ const BusinessApp = () => {
         <MobileMoneyMtn
           onClose={() => setShowMtnModal(false)}
           onDataReceived={(data) => {
-            if (process.env.REACT_APP_MODE) {
+            if (process.env.REACT_APP_MODE === 'development') {
               console.log('CALLBACK RECU', data)
             }
             setPaymentData(data) // referenceId

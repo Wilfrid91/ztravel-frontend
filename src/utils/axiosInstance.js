@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000'
-if (process.env.REACT_APP_MODE) {
+if (process.env.REACT_APP_MODE === 'development') {
   console.log('API utilisée :', API_URL)
 }
 
@@ -20,13 +20,13 @@ instance.interceptors.request.use(
     if (!visitorId) {
       visitorId = crypto.randomUUID()
       localStorage.setItem('visitorId', visitorId)
-      if (process.env.REACT_APP_MODE) {
+      if (process.env.REACT_APP_MODE === 'development') {
         console.log('🆕 Nouveau visitorId créé :', visitorId)
       }
     }
     config.headers['X-Visitor-Id'] = visitorId
 
-    if (process.env.REACT_APP_MODE) {
+    if (process.env.REACT_APP_MODE === 'development') {
       console.log('📊 VisitorId envoyé :', visitorId)
     }
 
@@ -88,7 +88,7 @@ instance.interceptors.response.use(
     // Le ?. (optional chaining) évite une erreur si url vaut null ou undefined.
     const isGuestPath = guestPaths.some((p) => url?.includes(p))
 
-    if (process.env.REACT_APP_MODE) {
+    if (process.env.REACT_APP_MODE === 'development') {
       console.log({
         status,
         url,

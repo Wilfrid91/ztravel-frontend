@@ -25,7 +25,7 @@ const HomeMain = () => {
         {}, // corps
         { withCredentials: true }, // options
       )
-      if (process.env.REACT_APP_MODE) {
+      if (process.env.REACT_APP_MODE === 'development') {
         console.log('Token anonyme obtenu :', resp.data)
       }
 
