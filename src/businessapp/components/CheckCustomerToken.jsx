@@ -17,7 +17,9 @@ const CheckCustomerToken = () => {
       try {
         // si aboutit
         const response = await axios.get('/api/v1/business/customer-token')
-        console.log('JETON =', response.data.jeton)
+        if (process.env.REACT_APP_MODE === 'development') {
+          console.log('JETON =', response.data.jeton)
+        }
         if (!cancelled) {
           setStatus('Ok')
           navigate('/avd-simulator')
