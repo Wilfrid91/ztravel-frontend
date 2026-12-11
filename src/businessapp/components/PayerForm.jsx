@@ -3,7 +3,7 @@ const PayerForm = ({ accepted, setAccepted, onSubmit }) => {
   return (
     <div className={styles.card}>
       <div className={styles.brand}>Travel Consulting ©</div>
-      <h2 className={styles.title}>Conditions générales</h2>
+      <h2 className={styles.title}>Conditions générales de vente</h2>
       <p className={styles.notice}>
         Avant de continuer, veuillez lire et accepter les{' '}
         <a
