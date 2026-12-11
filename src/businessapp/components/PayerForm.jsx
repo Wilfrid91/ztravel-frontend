@@ -2,7 +2,7 @@ import styles from '../../styles/PaymentForm.module.css'
 const PayerForm = ({ accepted, setAccepted, onSubmit }) => {
   return (
     <div className={styles.card}>
-      <div className={styles.brand}>zTravel Consulting ©</div>
+      <div className={styles.brand}>Travel Consulting ©</div>
       <h2 className={styles.title}>Conditions générales</h2>
       <p className={styles.notice}>
         Avant de continuer, veuillez lire et accepter les{' '}
@@ -12,9 +12,9 @@ const PayerForm = ({ accepted, setAccepted, onSubmit }) => {
           target='_blank'
           rel='noopener noreferrer'
         >
-          <strong>conditions générales</strong>
+          <strong>conditions générales de vente</strong>
         </a>{' '}
-        de zTravel Consulting ©
+        de Travel Consulting ©
       </p>
       <label className={styles.acceptRow}>
         <input
@@ -22,7 +22,7 @@ const PayerForm = ({ accepted, setAccepted, onSubmit }) => {
           checked={accepted}
           onChange={(e) => setAccepted(e.target.checked)}
         />
-        J'ai lu et j'accepte les conditions générales
+        J'ai lu et j'accepte les conditions générales de vente
       </label>
 
       <div className={styles.actions}>

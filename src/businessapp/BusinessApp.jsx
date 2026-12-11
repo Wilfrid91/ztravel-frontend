@@ -473,11 +473,7 @@ const BusinessApp = () => {
       case 'TAB5':
         return <ContactForm />
       case 'TAB6':
-        return (
-          <>
-            <CheckCustomerToken />
-          </>
-        )
+        return <CheckCustomerToken />
       case 'TAB7':
       case 'TAB7-TRANSACTIONS':
       case 'TAB7-JETONS':
@@ -498,7 +494,7 @@ const BusinessApp = () => {
                   {/*<div>
                     <p>Historique des transactions</p>
                   </div>
-                 <div className={styles.transactionCount}>
+                  <div className={styles.transactionCount}>
                     {transactions.filter(Boolean).length} transaction
                     {transactions.filter(Boolean).length > 1 ? 's' : ''}
                   </div>{' '}
@@ -601,16 +597,14 @@ const BusinessApp = () => {
         )
       case 'TAB8':
         return (
-          <>
-            <PayerForm
-              accepted={cguAccepted}
-              setAccepted={setCguAccepted}
-              onSubmit={() => {
-                setShowCGUModal(false)
-                setShowPaymentMethodsModal(true)
-              }}
-            />
-          </>
+          <PayerForm
+            accepted={cguAccepted}
+            setAccepted={setCguAccepted}
+            onSubmit={() => {
+              setShowCGUModal(false)
+              setShowPaymentMethodsModal(true)
+            }}
+          />
         )
       default:
         return <div>Section en cours de construction</div>

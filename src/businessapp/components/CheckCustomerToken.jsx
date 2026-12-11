@@ -8,9 +8,6 @@ const CheckCustomerToken = () => {
   const navigate = useNavigate()
   const [status, setStatus] = useState('loading') // loading | ok | exhausted | error
 
-  // handleSubmit() est appelé pendant le rendu
-  // const handleSubmit = async (e) => {...}
-
   useEffect(() => {
     let cancelled = false // sécurité si le composant est démonté pendant la requête
     const checkToken = async () => {
@@ -58,13 +55,16 @@ const CheckCustomerToken = () => {
   if (status === 'exhausted') {
     return (
       <div className={styles.exhaustedCard}>
-        <p>Vous avez épuisé tous vos jetons d'impression.</p>
-        <button
+        <p>
+          Tous vos jetons d'impression ont été utilisés. Pour continuer,
+          veuillez recharger votre compte depuis le menu <strong>Payer</strong>.
+        </p>
+        {/*<button
           className={styles.rechargeBtn}
-          onClick={() => navigate('/TAB8-paiement')}
+          onClick={() => navigate('/businessapp')} // navigate('/TAB8-paiement')}
         >
           Recharger mon compte
-        </button>
+        </button>*/}
       </div>
     )
   }

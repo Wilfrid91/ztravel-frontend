@@ -13,8 +13,6 @@ const Login = () => {
   const { alert, showAlert, loading, setLoading, hideAlert } = useAlert()
   const [form, setForm] = useState({ email: '', password: '' })
 
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
