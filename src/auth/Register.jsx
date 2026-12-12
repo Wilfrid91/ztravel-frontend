@@ -30,9 +30,12 @@ const Register = () => {
       const { data } = await axios.post('/api/v1/auth/register', form)
       setSuccess(true)
       setForm({ nom: '', prenom: '', email: '', password: '', repassword: '' })
-      toast.success(data.msg || 'Inscription réussie !')
+      toast.success(data.message || 'Inscription réussie !')
     } catch (err) {
-      const msg = err.response?.data?.msg || 'Une erreur est survenue'
+      const msg =
+        err.response?.data?.message ||
+        err.response?.data?.errors?.[0]?.message ||
+        'Une erreur est survenue'
       toast.error(msg)
     } finally {
       setLoading(false)
