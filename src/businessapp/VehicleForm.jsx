@@ -1,4 +1,4 @@
-import React, { forwardRef, useEffect, useRef, useState } from 'react'
+import { forwardRef, useEffect, useRef, useState } from 'react'
 import styles from '../styles/VehicleForm.module.css'
 
 const VehicleForm = forwardRef(
@@ -58,14 +58,12 @@ const VehicleForm = forwardRef(
     // =========================================================
 
     const CURRENT_YEAR = new Date().getFullYear()
-
     const VALID_TYPES = ['Neuf', 'Occasion']
-
     const VALID_MOTORIZATIONS = ['Essence', 'Diesel', 'Hybride', 'Electrique']
-
     const VALID_CURRENCIES = ['EUR', 'USD', 'CAD', 'CHF', 'GBP', 'XOF', 'XAF']
-
     const VALID_INCOTERMS = ['EXW', 'FOB', 'CIF', 'CFR']
+    const VALID_COUNTRIES = ['BJ', 'CI', 'TG', 'GH', 'SN']
+    const VALID_VEHICLE_FAMILIES = ['Tourisme', 'Utilitaire', 'Poids lourd']
 
     const years = Array.from({ length: 30 }, (_, i) => CURRENT_YEAR - i)
 
@@ -91,6 +89,10 @@ const VehicleForm = forwardRef(
       return !value || VALID_INCOTERMS.includes(value)
     }
 
+    const isValidCountry = (value) => {
+      return !value || VALID_COUNTRIES.includes(value)
+    }
+
     // =========================================================
     // VALIDATION D'UN CHAMP
     // =========================================================
@@ -99,6 +101,10 @@ const VehicleForm = forwardRef(
       if (!vehicle) {
         return ''
       }
+      console.log('vehicle.type :', vehicle.type)
+      console.log('VALID_TYPES :', VALID_TYPES)
+      console.log('vehicle.vehicleType :', vehicle.vehicleType)
+      console.log('VALID_VEHICLE_FAMILIES :', VALID_VEHICLE_FAMILIES)
 
       switch (field) {
         case 'type': {
@@ -181,16 +187,22 @@ const VehicleForm = forwardRef(
               CURRENT_YEAR + 1
             }.`
           }
-
           return ''
         }
         case 'motorisation': {
           if (!VALID_MOTORIZATIONS.includes(vehicle.motorisation)) {
             return 'Veuillez sélectionner une motorisation.'
           }
-
           return ''
         }
+
+        case 'vehicleType': {
+          if (!VALID_VEHICLE_FAMILIES.includes(vehicle.vehicleType)) {
+            return 'Veuillez sélectionner une famille de véhicule.'
+          }
+          return ''
+        }
+
         case 'longueurCm': {
           const value = getFieldValue(vehicle, 'longueurCm')
 
@@ -351,6 +363,7 @@ const VehicleForm = forwardRef(
         'puissanceFiscal',
         'anneeFabrication',
         'motorisation',
+        'vehicleType',
         'longueurCm',
         'largeurCm',
         'hauteurCm',
@@ -418,7 +431,6 @@ const VehicleForm = forwardRef(
           if (insurance <= 0) {
             return "L'assurance doit être supérieure à 0."
           }
-
           return ''
         }
 
@@ -436,6 +448,10 @@ const VehicleForm = forwardRef(
 
       if (!isValidIncoterm(shipping?.incoterm)) {
         errors.incoterm = 'Incoterm invalide.'
+      }
+
+      if (!isValidCountry(shipping.pays)) {
+        errors.pays = 'Pays invalide.'
       }
 
       const fields = ['insurance', 'oceanFreight']
@@ -617,7 +633,7 @@ const VehicleForm = forwardRef(
          */
         const allTouched = {}
 
-        vehicles.forEach((vehicle, index) => {
+        vehicles.forEach((index) => {
           allTouched[index] = {
             type: true,
             marque: true,
@@ -625,6 +641,7 @@ const VehicleForm = forwardRef(
             puissanceFiscal: true,
             anneeFabrication: true,
             motorisation: true,
+            vehicleType: true,
             longueurCm: true,
             largeurCm: true,
             hauteurCm: true,
@@ -722,8 +739,8 @@ const VehicleForm = forwardRef(
     return (
       <fieldset className={styles.vehicleForm}>
         {/* =====================================================
-            HEADER
-        ====================================================== */}
+                                HEADER
+            ====================================================== */}
         <div className={styles.formHeader}>
           <div className={styles.formHeaderIcon}>🚗</div>
           <div>
@@ -735,8 +752,8 @@ const VehicleForm = forwardRef(
           </div>
         </div>
         {/* =====================================================
-            GLOBAL ERROR SUMMARY
-        ====================================================== */}
+                              GLOBAL ERROR SUMMARY
+            ====================================================== */}
         {submitted && totalErrorCount > 0 && (
           <div className='formErrorSummary' role='alert'>
             <div className='formErrorSummaryTitle'>
@@ -786,6 +803,9 @@ const VehicleForm = forwardRef(
           </div>
         )}
 
+        {/* =====================================================
+                              FORM
+            ====================================================== */}
         <form
           ref={ref}
           className={styles.form}
@@ -793,8 +813,8 @@ const VehicleForm = forwardRef(
           noValidate
         >
           {/* ===================================================
-              VEHICLES
-          ==================================================== */}
+                              VEHICLES
+              ==================================================== */}
 
           {vehicles.map((vehicle, index) => {
             const errors = fieldErrors[index] || {}
@@ -809,8 +829,8 @@ const VehicleForm = forwardRef(
                 }`}
               >
                 {/* =============================================
-                    VEHICLE HEADER
-                ============================================== */}
+                                    VEHICLE HEADER
+                    ============================================== */}
                 <div className={styles.vehicleCardHeader}>
                   <div className={styles.vehicleTitle}>
                     <div className={styles.vehicleNumber}>{index + 1}</div>
@@ -830,8 +850,8 @@ const VehicleForm = forwardRef(
                 </div>
 
                 {/* =============================================
-                    INFORMATIONS GÉNÉRALES
-                ============================================== */}
+                                INFORMATIONS GÉNÉRALES
+                    ============================================== */}
                 <section className={styles.formSection}>
                   <div className={styles.sectionHeader}>
                     <div className={styles.sectionIcon}>🚘</div>
@@ -869,12 +889,10 @@ const VehicleForm = forwardRef(
                     </div>
 
                     {/* MARQUE */}
-
                     <div className={styles.field}>
                       <label htmlFor={`marque-${index}`}>
                         Marque <span className={styles.required}>*</span>
                       </label>
-
                       <input
                         id={`marque-${index}`}
                         ref={(element) =>
@@ -899,13 +917,11 @@ const VehicleForm = forwardRef(
                     </div>
 
                     {/* ANNÉE */}
-
                     <div className={styles.field}>
                       <label htmlFor={`annee-${index}`}>
-                        Année de fabrication{' '}
+                        Date de première mise en circulation{' '}
                         <span className={styles.required}>*</span>
                       </label>
-
                       <select
                         id={`annee-${index}`}
                         ref={(element) =>
@@ -935,17 +951,14 @@ const VehicleForm = forwardRef(
                           </option>
                         ))}
                       </select>
-
                       <FieldError index={index} field='anneeFabrication' />
                     </div>
 
                     {/* MOTORISATION */}
-
                     <div className={styles.field}>
                       <label htmlFor={`motorisation-${index}`}>
                         Motorisation <span className={styles.required}>*</span>
                       </label>
-
                       <select
                         id={`motorisation-${index}`}
                         ref={(element) =>
@@ -968,24 +981,54 @@ const VehicleForm = forwardRef(
                         <option value='' disabled>
                           Sélectionner
                         </option>
-
                         <option value='Essence'>Essence</option>
-
                         <option value='Diesel'>Diesel</option>
-
                         <option value='Hybride'>Hybride</option>
-
                         <option value='Electrique'>Électrique</option>
                       </select>
-
                       <FieldError index={index} field='motorisation' />
+                    </div>
+
+                    {/* TYPE DE VEHICULE */}
+                    <div className={styles.field}>
+                      <label htmlFor={`vehicleType-${index}`}>
+                        Famille de vehicule{' '}
+                        <span className={styles.required}>*</span>
+                      </label>
+                      <select
+                        id={`vehicleType-${index}`}
+                        ref={(element) =>
+                          setFieldRef(`${index}-vehicleType`, element)
+                        }
+                        value={vehicle.vehicleType || ''}
+                        onChange={(e) =>
+                          handleFieldChange(
+                            index,
+                            'vehicleType',
+                            e.target.value,
+                          )
+                        }
+                        onBlur={() => markTouched(index, 'vehicleType')}
+                        className={`${styles.input} ${getFieldClass(
+                          index,
+                          'vehicleType',
+                        )}`}
+                      >
+                        <option value='' disabled>
+                          Sélectionner la famille
+                        </option>
+                        <option value='Tourisme'>Tourisme</option>
+                        <option value='Utilitaire'>Utilitaire</option>
+                        <option value='Poids lourd'>Poids lourd</option>
+                      </select>
+                      <FieldError index={index} field='vehicleType' />
                     </div>
                   </div>
                 </section>
 
                 {/* =============================================
-                    CARACTÉRISTIQUES
-                ============================================== */}
+                                  CARACTÉRISTIQUES
+                    ============================================== */}
                 <section className={styles.formSection}>
                   <div className={styles.sectionHeader}>
                     <div className={styles.sectionIcon}>⚙️</div>
@@ -1098,7 +1141,6 @@ const VehicleForm = forwardRef(
                   <div className={styles.subSectionTitle}>
                     Dimensions du véhicule
                   </div>
-
                   <div className={styles.grid3}>
                     {/* LONGUEUR */}
                     <div className={styles.field}>
@@ -1130,7 +1172,6 @@ const VehicleForm = forwardRef(
                             'longueurCm',
                           )}`}
                         />
-
                         <span className={styles.unit}>cm</span>
                       </div>
 
@@ -1138,7 +1179,6 @@ const VehicleForm = forwardRef(
                     </div>
 
                     {/* LARGEUR */}
-
                     <div className={styles.field}>
                       <label htmlFor={`largeur-${index}`}>
                         Largeur <span className={styles.required}>*</span>
@@ -1177,7 +1217,6 @@ const VehicleForm = forwardRef(
                     </div>
 
                     {/* HAUTEUR */}
-
                     <div className={styles.field}>
                       <label htmlFor={`hauteur-${index}`}>
                         Hauteur <span className='required'>*</span>
@@ -1218,7 +1257,6 @@ const VehicleForm = forwardRef(
 
                   <div className={styles.grid3}>
                     {/* POIDS */}
-
                     <div className={styles.field}>
                       <label htmlFor={`poids-${index}`}>
                         Poids <span className={styles.required}>*</span>
@@ -1273,14 +1311,12 @@ const VehicleForm = forwardRef(
                       />
                       <FieldError index={index} field='quantity' />
                     </div>
-
-                    <div className={styles.field} />
                   </div>
                 </section>
 
                 {/* =============================================
-                    PRIX
-                ============================================== */}
+                                        PRIX
+                    ============================================== */}
 
                 <section className={styles.formSection}>
                   <div className={styles.sectionHeader}>
@@ -1294,7 +1330,6 @@ const VehicleForm = forwardRef(
 
                   <div className={styles.grid3}>
                     {/* PRIX */}
-
                     <div className={styles.field}>
                       <label htmlFor={`prix-${index}`}>
                         Prix d'achat <span className={styles.required}>*</span>
@@ -1350,7 +1385,6 @@ const VehicleForm = forwardRef(
                     </div>
 
                     {/* PRIX TOTAL */}
-
                     <div className={styles.field}>
                       <label>Prix total</label>
 
@@ -1369,8 +1403,8 @@ const VehicleForm = forwardRef(
                 </section>
 
                 {/* =============================================
-                    PHOTO
-                ============================================== */}
+                                        PHOTO
+                    ============================================== */}
 
                 <section className={styles.formSection}>
                   <div className={styles.sectionHeader}>
@@ -1444,8 +1478,8 @@ const VehicleForm = forwardRef(
           })}
 
           {/* ===================================================
-              ADD VEHICLE
-          ==================================================== */}
+                                ADD VEHICLE
+              ==================================================== */}
 
           <button
             type='button'
@@ -1458,8 +1492,8 @@ const VehicleForm = forwardRef(
           </button>
 
           {/* ===================================================
-              SHIPPING
-          ==================================================== */}
+                                SHIPPING
+              ==================================================== */}
 
           <section className={styles.section}>
             <div className={styles.sectionHeader}>
@@ -1527,7 +1561,6 @@ const VehicleForm = forwardRef(
             <div className={styles.totalsGrid}>
               <div className={styles.totalBox}>
                 <span>Total FOB</span>
-
                 <strong>{totals?.fob || 0}</strong>
               </div>
 
@@ -1544,7 +1577,6 @@ const VehicleForm = forwardRef(
                 <label>
                   Devise <span className={styles.required}>*</span>
                 </label>
-
                 <select
                   value={shipping?.devise || ''}
                   onChange={(e) => onShippingUpdate('devise', e.target.value)}
@@ -1574,10 +1606,8 @@ const VehicleForm = forwardRef(
               </div>
 
               {/* INCOTERM */}
-
               <div className={styles.field}>
                 <label>Incoterm</label>
-
                 <select
                   value={shipping?.incoterm || ''}
                   onChange={(e) => onShippingUpdate('incoterm', e.target.value)}
@@ -1587,7 +1617,9 @@ const VehicleForm = forwardRef(
                       : ''
                   }`}
                 >
-                  <option value=''>Aucun incoterm</option>
+                  <option value='' disabled>
+                    Sélectionner un incoterm
+                  </option>
                   <option value='EXW'>EXW</option>
                   <option value='FOB'>FOB</option>
                   <option value='CIF'>CIF</option>
@@ -1597,6 +1629,31 @@ const VehicleForm = forwardRef(
                 {submitted && !isValidIncoterm(shipping?.incoterm) && (
                   <span className={styles.fieldErrorMessage}>
                     Incoterm invalide.
+                  </span>
+                )}
+              </div>
+
+              {/* PAYS */}
+              <div className={styles.field}>
+                <label>Pays d'Exportation</label>
+                <select
+                  value={shipping?.pays || ''}
+                  onChange={(e) => onShippingUpdate('pays', e.target.value)}
+                  className={`${styles.input} ${submitted && !isValidCountry(shipping?.pays) ? 'error' : ''}`}
+                >
+                  <option value='' disabled>
+                    Sélectionner un pays
+                  </option>
+                  <option value='BJ'>Benin</option>
+                  <option value='CI'>Côte d'Ivoire</option>
+                  <option value='TG'>Togo</option>
+                  <option value='GH'>Ghana</option>
+                  <option value='SN'>Senegal</option>
+                </select>
+
+                {submitted && !isValidCountry(shipping?.pays) && (
+                  <span className={styles.fieldErrorMessage}>
+                    Pays invalide.
                   </span>
                 )}
               </div>
@@ -1622,7 +1679,7 @@ const VehicleForm = forwardRef(
                   Génération en cours...
                 </>
               ) : (
-                <>📄 Générer & simuler les droits de douane</>
+                <>🧾Générer & simuler les droits de douane</>
               )}
             </button>
           </div>

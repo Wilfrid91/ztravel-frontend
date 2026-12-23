@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import axios from '../utils/axiosInstance'
 import styles from '../styles/ProductForm.module.css'
 

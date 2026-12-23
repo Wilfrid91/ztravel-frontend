@@ -534,16 +534,43 @@ const AVDSimulator = () => {
       // le navigateur peut encore être en train de charger le PDF.
     } catch (err) {
       console.error('Erreur handleGenerateProductPDF :', err)
+
+      const status = err.response?.status
+
+      let errorData = err.response?.data
+
+      // Axios retourne un Blob même lorsque le serveur envoie du JSON
+      if (errorData instanceof Blob) {
+        try {
+          const text = await errorData.text()
+          errorData = JSON.parse(text)
+        } catch (parseError) {
+          console.error('Erreur lecture du message serveur :', parseError)
+          errorData = null
+        }
+      }
+
+      // Simulation gratuite déjà utilisée
       if (err.response?.status === 403) {
         toast.info(
           'Votre simulation gratuite a déjà été utilisée. Créez un compte pour continuer.',
         )
         navigate('/register') // proposer un COMPTE
-      } else if (err.response?.status === 500) {
-        toast.info('Tous les produits doivent avoir la même devise')
-      } else {
-        toast.error(err.response?.data?.msg || 'Erreur')
+        return
       }
+      // Véhicule non éligible à l'importation
+      if (status === 422 && errorData?.code === 'VEHICLE_AGE_EXCEEDED') {
+        toast.error(errorData.msg, {
+          autoClose: 8000,
+        })
+
+        return
+      }
+      // Autres erreurs
+      toast.error(
+        errorData?.msg ||
+          'Une erreur est survenue pendant la génération du PDF.',
+      )
     } finally {
       setLoading(false)
     }

@@ -11,6 +11,7 @@ import ProductRow from './ProductRow'
 
 const CURRENCIES = ['EUR', 'USD', 'CAD', 'CHF', 'GBP', 'XOF', 'XAF']
 const INCOTERMS = ['EXW', 'FOB', 'CIF', 'CFR']
+const COUNTRIES = ['BJ', 'CI', 'TG', 'GH', 'SN']
 
 const Field = ({ label, required = false, error, hint, children }) => (
   <div className={styles.field}>
@@ -34,6 +35,35 @@ const CurrencySelect = ({ value, onChange, className }) => (
     <option value='GBP'>GBP (£)</option>
     <option value='XOF'>XOF (CFA)</option>
     <option value='XAF'>XAF (CFA)</option>
+  </select>
+)
+
+/**
+ * en React, les composants personnalisés doivent avoir un nom commençant par une majuscule lorsqu'ils sont utilisés en JSX.
+ * L'opérateur ??, appelé nullish coalescing, permet de fournir une valeur de remplacement lorsque la valeur de gauche est null ou undefined.
+ * Imaginons qu'un composant parent transmette :
+ * <CountrySelect
+  value='Benin'
+  onChange={handleChange}
+  className='countryField'
+/>
+* React transmet au composant un objet de propriétés équivalent à :
+{
+  value: 'Benin',
+  onChange: handleChange,
+  className: 'countryField'
+}
+ * @param {*} param0 
+ * @returns 
+ */
+const CountrySelect = ({ value, onChange, className }) => (
+  <select value={value ?? ''} onChange={onChange} className={className}>
+    <option value=''>Sélectionner un pays</option>
+    <option value='BJ'>Benin</option>
+    <option value='CI'>Côte d'Ivoire</option>
+    <option value='TG'>Togo</option>
+    <option value='GH'>Ghana</option>
+    <option value='SN'>Senegal</option>
   </select>
 )
 
@@ -231,6 +261,11 @@ const validateShipping = (shipping = {}) => {
     errors.incoterm = 'L’incoterm est obligatoire.'
   }
 
+  // Pays
+  if (!shipping.pays || !COUNTRIES.includes(shipping.pays)) {
+    errors.pays = 'Le pays est obligatoire.'
+  }
+
   return errors
 }
 
@@ -425,29 +460,6 @@ const ProductForm = forwardRef(
       return baseClass
     }
 
-    /*
-     * ============================================================
-     * MODIFICATION DES NOMBRES
-     * ============================================================
-     */
-    const handleNumberChange = (index, field, value, type = 'float') => {
-      markTouched(index, field)
-
-      if (value === '') {
-        onUpdate(index, field, '')
-        return
-      }
-
-      const parsed = type === 'int' ? parseInt(value, 10) : parseFloat(value)
-
-      if (Number.isNaN(parsed)) {
-        onUpdate(index, field, value)
-        return
-      }
-
-      onUpdate(index, field, parsed)
-    }
-
     /**
      *  Synchronisation de la devise du shipping avec celle du produit
      * Option B (découplage propre) : le champ produit appelle onUpdate(index, 'devise', ...), et un useEffect :
@@ -492,9 +504,11 @@ const ProductForm = forwardRef(
       const shippingErrorCount = Object.keys(currentShippingErrors).length
       const totalErrorCount = productErrorCount + shippingErrorCount
 
-      console.log('Validation produits :', currentProductErrors)
-      console.log('Validation transport :', currentShippingErrors)
-      console.log('Nombre total d’erreurs :', totalErrorCount)
+      if (process.env.REACT_APP_MODE === 'development') {
+        console.log('Validation produits :', currentProductErrors)
+        console.log('Validation transport :', currentShippingErrors)
+        console.log('Nombre total d’erreurs :', totalErrorCount)
+      }
 
       // Arrêter si le formulaire est invalide
       if (totalErrorCount > 0) {
@@ -512,12 +526,17 @@ const ProductForm = forwardRef(
       }
     }
 
-    console.log('🔵 ProductForm render')
+    if (process.env.REACT_APP_MODE === 'development') {
+      console.log('ProductForm render')
+    }
 
     // Juste avant le return :
     const renderCount = useRef(0)
     renderCount.current++
-    console.log(`🔵 ProductForm render #${renderCount.current}`)
+
+    if (process.env.REACT_APP_MODE === 'development') {
+      console.log(`ProductForm render #${renderCount.current}`)
+    }
 
     /*
      * ============================================================
@@ -540,6 +559,9 @@ const ProductForm = forwardRef(
           </div>
         </div>
 
+        {/* =========================================================
+                                FORMULAIRE
+            ========================================================= */}
         <form
           ref={ref}
           className={styles.form}
@@ -551,8 +573,8 @@ const ProductForm = forwardRef(
             ======================================================= */}
           {products.map((product, index) => {
             const errors = productErrors[index] || {}
-            const errorCount = Object.keys(errors).length
-            const productHasError = submitted && errorCount > 0
+            //const errorCount = Object.keys(errors).length
+            //const productHasError = submitted && errorCount > 0
 
             return (
               <ProductRow
@@ -710,12 +732,27 @@ const ProductForm = forwardRef(
                   ))}
                 </select>
               </Field>
+
+              {/* PAYS D'EXPORTATION */}
+              <Field
+                label="Pays d'exportation"
+                required
+                error={hasShippingError('pays') ? shippingErrors.pays : null}
+              >
+                <CountrySelect
+                  value={shipping.pays ?? ''}
+                  onChange={(e) => {
+                    markShippingTouched('pays')
+                    onShippingUpdate('pays', e.target.value)
+                  }}
+                  className={getShippingInputClass('pays')}
+                />
+              </Field>
             </div>
           </section>
-
           {/* =======================================================
-          RÉSUMÉ DES ERREURS
-      ======================================================= */}
+                            RÉSUMÉ DES ERREURS
+              ======================================================= */}
           {submitted && totalErrors > 0 && (
             <div className={styles.formErrorSummary} role='alert'>
               <div className={styles.formErrorSummaryHeader}>
@@ -736,8 +773,8 @@ const ProductForm = forwardRef(
           )}
 
           {/* =======================================================
-          ACTION
-      ======================================================= */}
+                                ACTION
+              ======================================================= */}
           <div className={styles.actions}>
             <div className={styles.actionsInfo}>
               <span>✓</span>

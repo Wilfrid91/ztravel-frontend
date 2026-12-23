@@ -6,7 +6,6 @@ import axios from '../utils/axiosInstance'
 import styles from '../styles/ContactForm.module.css'
 import { useAuth } from '../context/AuthContext'
 import Header from '../businessapp/Header.jsx'
-import Footer from '../businessapp/Footer.jsx'
 
 // Icons (react-icons version)
 import { FiUser, FiPhone, FiMail, FiMessageSquare } from 'react-icons/fi'
@@ -89,7 +88,9 @@ export default function ContactForm() {
           withCredentials: true,
         },
       )
-      console.log('/api/v1/business/post-form', response.data)
+      if (process.env.REACT_APP_MODE === 'development') {
+        console.log('/api/v1/business/post-form', response.data)
+      }
 
       toast.success(response.data.message || 'Message envoyé avec succès !')
       setForm({

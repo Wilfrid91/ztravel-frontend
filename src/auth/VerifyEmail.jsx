@@ -12,8 +12,9 @@ const VerifyEmail = () => {
 
   const token = params.get('token')
   const email = params.get('email')
-
-  //console.log({ email, token })
+  if (process.env.REACT_APP_MODE === 'development') {
+    //console.log({ email, token })
+  }
 
   const verify = useCallback(async () => {
     setLoading(true)

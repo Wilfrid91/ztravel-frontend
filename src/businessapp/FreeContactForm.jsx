@@ -74,7 +74,9 @@ export default function FreeContactForm() {
 
     try {
       const response = await axios.post('/api/v1/freemium/unreg-form', formData)
-      console.log('/api/v1/business/unreg-form', response.data)
+      if (process.env.REACT_APP_MODE === 'development') {
+        console.log('/api/v1/freemium/unreg-form', response.data)
+      }
 
       toast.success(response.data.message || 'Message envoyé avec succès !')
       setForm({
