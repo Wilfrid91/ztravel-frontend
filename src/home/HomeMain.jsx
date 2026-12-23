@@ -142,7 +142,10 @@ const HomeMain = () => {
                   <label>Pays de destination</label>
                   <select>
                     <option>Bénin</option>
-                    <option>Côte d'ivoire</option>
+                    <option>Côte d'Ivoire</option>
+                    <option>Togo</option>
+                    <option>Ghana</option>
+                    <option>Sénégal</option>
                   </select>
                 </div>
                 <div className={styles.field}>
