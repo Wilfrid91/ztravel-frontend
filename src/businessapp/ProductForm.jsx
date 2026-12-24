@@ -733,9 +733,9 @@ const ProductForm = forwardRef(
                 </select>
               </Field>
 
-              {/* PAYS D'EXPORTATION */}
+              {/* PAYS D'IMPORTATION */}
               <Field
-                label="Pays d'exportation"
+                label="Pays d'Importation"
                 required
                 error={hasShippingError('pays') ? shippingErrors.pays : null}
               >

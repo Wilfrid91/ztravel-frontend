@@ -1635,7 +1635,7 @@ const VehicleForm = forwardRef(
 
               {/* PAYS */}
               <div className={styles.field}>
-                <label>Pays d'Exportation</label>
+                <label>Pays d'Importation</label>
                 <select
                   value={shipping?.pays || ''}
                   onChange={(e) => onShippingUpdate('pays', e.target.value)}

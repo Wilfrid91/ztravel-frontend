@@ -242,7 +242,7 @@ const HomeMain = () => {
                   target='_blank'
                   rel='noopener noreferrer'
                 >
-                  <strong>BJ-Tarif-Douanier-SH2022-a-jour_2.0.pdf</strong>
+                  <strong>BJ-Tarif-Douanier-SH2022-a-jour_2.0</strong>
                 </a>
                 {' | '}
                 <a
@@ -250,7 +250,44 @@ const HomeMain = () => {
                   target='_blank'
                   rel='noopener noreferrer'
                 >
-                  <strong>UEMOA_TEC2022_V4.pdf</strong>
+                  <strong>UEMOA_TEC2022_V4</strong>
+                </a>
+                {' | '}
+                <a
+                  href='/pdf/Code_des_Douanes_Partie_Partie_Legis.pdf'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                >
+                  <strong>
+                    Code des douanes Ivoiriennes partie legislative
+                  </strong>
+                </a>
+              </p>
+
+              <p className={styles.sources}>
+                <strong>Etude de cas Benin : </strong>
+                <a
+                  href='/pdf/Simulation-occasion-simudouane-BJ.pdf'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                >
+                  <strong>
+                    Simulation des frais d'importation d'un vehicule d'occasion
+                    de 2023, acheté en France
+                  </strong>
+                </a>
+              </p>
+              <p className={styles.sources}>
+                <strong>Etude de cas Côte D'Ivoire : </strong>
+                <a
+                  href='/pdf/Simulation-occasion-simudouane-CI.pdf'
+                  target='_blank'
+                  rel='noopener noreferrer'
+                >
+                  <strong>
+                    Simulation des frais d'importation d'un vehicule d'occasion
+                    de 2023, acheté en France
+                  </strong>
                 </a>
               </p>
             </div>
