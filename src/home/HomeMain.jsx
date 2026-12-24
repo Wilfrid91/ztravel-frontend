@@ -115,7 +115,6 @@ const HomeMain = () => {
                   </strong>{' '}
                   en quelques clics
                 </h1>
-
                 <p>
                   Simulez instantanément les droits et taxes à l'importation
                   dans l'espace CEDEAO, à partir des tarifs officiels du Système
@@ -182,8 +181,9 @@ const HomeMain = () => {
                         Décrivez votre produit
                       </h3>
                       <span>
-                        Saisissez la nature du bien ou son code SH, la liste des
-                        produits est générée automatiquement
+                        Saisissez la nature des produits, leurs listes ainsi que
+                        leurs codes dans le sytème harmonisé (SH) sont générés
+                        automatiquement
                       </span>
                     </div>
                   </div>
@@ -208,8 +208,9 @@ const HomeMain = () => {
                         Obtenez le détail des frais
                       </h3>
                       <span>
-                        Droits de douane, TVA, statistique, prélèvements
-                        communautaires — avec un récapitulatif exportable
+                        Droits de douane, TVA, Redevance statistique,
+                        prélèvements communautaires, union africaine — avec un
+                        récapitulatif exportable
                       </span>
                     </div>
                   </div>

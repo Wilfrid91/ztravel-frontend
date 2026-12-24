@@ -63,9 +63,6 @@
   align-items: start;
 }
 
-.heroText {
-}
-
 .hero h1 {
   font-size: var(--text-3xl);
   font-family: var(--font);
@@ -85,6 +82,12 @@
   font-weight: 600;
   line-height: 1.6;
   margin: 0 0 24px;
+}
+
+.heroText p {
+  font-family: var(--font);
+  font-size: var(--text-med);
+  font-weight: 500;
 }
 
 /* =========================================
