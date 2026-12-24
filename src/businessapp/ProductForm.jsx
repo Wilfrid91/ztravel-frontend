@@ -617,7 +617,7 @@ const ProductForm = forwardRef(
             {/* FRET + ASSURANCE */}
             <div className={styles.grid2}>
               <Field
-                label='Prix du fret maritime'
+                label='Prix du transport'
                 required
                 error={
                   hasShippingError('oceanFreight')
