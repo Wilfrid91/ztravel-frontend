@@ -4,11 +4,11 @@ import styles from '../../styles/CGUModal.module.css'
 const CGUForm = ({ accepted, setAccepted, onSubmit, onSkipSubmit }) => {
   return (
     <div className={styles.container}>
-      <h1>1. Mentions légales – Simulateur Douanier Ztravel Consulting</h1>
+      <h1>1. Mentions légales – Simulateur Douanier Travel Consulting</h1>
 
       <h2>1.1 Éditeur du service</h2>
       <p>
-        Le simulateur douanier « Ztravel Consulting » est édité par : Ztravel
+        Le simulateur douanier « Travel Consulting » est édité par : Ztravel
         Consulting, société spécialisée dans les services numériques et
         l'analyse des valeurs en douane.
       </p>
@@ -24,7 +24,7 @@ const CGUForm = ({ accepted, setAccepted, onSubmit, onSkipSubmit }) => {
       <h2>1.3 Responsabilité</h2>
       <p>
         Les résultats fournis reposent sur les données saisies par l'utilisateur
-        et les barèmes disponibles au moment du calcul. Ztravel Consulting ne
+        et les barèmes disponibles au moment du calcul. Travel Consulting ne
         garantit ni l'exactitude exhaustive, ni l'actualité permanente des taux,
         classifications tarifaires ou règles douanières.
       </p>
@@ -45,7 +45,7 @@ const CGUForm = ({ accepted, setAccepted, onSubmit, onSkipSubmit }) => {
 
       <h2>1.6 Données personnelles</h2>
       <p>
-        Ztravel Consulting s'engage à protéger les données personnelles
+        Travel Consulting s'engage à protéger les données personnelles
         conformément aux réglementations applicables.
       </p>
 
@@ -54,7 +54,7 @@ const CGUForm = ({ accepted, setAccepted, onSubmit, onSkipSubmit }) => {
       <h2>2.1 Objet</h2>
       <p>
         Les présentes CGU définissent les règles d'utilisation du simulateur
-        douanier Ztravel Consulting.
+        douanier Travel Consulting.
       </p>
 
       <h2>2.2 Accès au service</h2>
@@ -89,8 +89,8 @@ const CGUForm = ({ accepted, setAccepted, onSubmit, onSkipSubmit }) => {
 
       <h2>2.5 Limitation de responsabilité</h2>
       <p>
-        Ztravel Consulting ne pourra être tenue responsable d'un préjudice
-        direct ou indirect résultant :
+        Travel Consulting ne pourra être tenue responsable d'un préjudice direct
+        ou indirect résultant :
       </p>
       <ul>
         <li>d'une erreur de saisie,</li>
@@ -160,7 +160,7 @@ const CGUForm = ({ accepted, setAccepted, onSubmit, onSkipSubmit }) => {
 
       <h2>3.5 Sécurité</h2>
       <p>
-        Ztravel Consulting met en œuvre des mesures techniques et
+        Travel Consulting met en œuvre des mesures techniques et
         organisationnelles pour protéger les données contre tout accès non
         autorisé.
       </p>
