@@ -58,7 +58,9 @@ const Sidebar = ({
               >
                 {item.icon && (
                   <span className={styles.iconWrapper}>
-                    <item.icon className={styles.icon} />
+                    {/* Avant c'était un composant react />*/}
+                    {/*<item.icon className={styles.icon} />*/}
+                    {item.icon}
                   </span>
                 )}
                 <span className={styles.label}>
@@ -85,8 +87,13 @@ const Sidebar = ({
                       }`}
                       onClick={() => handleChildClick(child)}
                     >
-                      {child.icon && (
+                      {/*{child.icon && (
                         <child.icon className={styles.childIcon} />
+                      )}*/}
+                      {child.icon && (
+                        <span className={styles.childIcon} aria-hidden='true'>
+                          {child.icon}
+                        </span>
                       )}
                       <span>{child.short || child.label || child.title}</span>
                     </div>

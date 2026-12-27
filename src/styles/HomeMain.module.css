@@ -517,16 +517,15 @@
 }
 
 .sources {
-  margin-top: 36px;
-  font-size: 0.9rem;
+  margin: 36px;
+  font-size: 1rem;
   font-family: var(--font);
   color: #8aa4cc;
-  text-align: center;
+  text-align: left;
 }
 .sources a {
-  margin-top: 36px;
-  font-size: 0.9rem;
-  font-family: var(--font);
+  font-size: 1rem;
+  font-family: var(--font-mono);
   color: #eef3fa;
 }
 

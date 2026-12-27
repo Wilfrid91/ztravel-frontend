@@ -236,8 +236,8 @@ const HomeMain = () => {
                   </div>
                 ))}
               </div>
-              <p className={styles.sources}>
-                Sources :{' '}
+              <div className={styles.sources}>
+                <strong>Sources : </strong>
                 <a
                   href='/pdf/BJ-Tarif-Douanier-SH2022-a-jour_2.0.pdf'
                   target='_blank'
@@ -245,7 +245,7 @@ const HomeMain = () => {
                 >
                   <strong>BJ-Tarif-Douanier-SH2022-a-jour_2.0</strong>
                 </a>
-                {' | '}
+                {' || '}
                 <a
                   href='/pdf/UEMOA_TEC2022_V4.pdf'
                   target='_blank'
@@ -253,7 +253,7 @@ const HomeMain = () => {
                 >
                   <strong>UEMOA_TEC2022_V4</strong>
                 </a>
-                {' | '}
+                {' || '}
                 <a
                   href='/pdf/Code_des_Douanes_Partie_Partie_Legis.pdf'
                   target='_blank'
@@ -263,9 +263,8 @@ const HomeMain = () => {
                     Code des douanes Ivoiriennes partie legislative
                   </strong>
                 </a>
-              </p>
-
-              <p className={styles.sources}>
+              </div>
+              <div className={styles.sources}>
                 <strong>Etude de cas Benin : </strong>
                 <a
                   href='/pdf/Simulation-occasion-simudouane-BJ.pdf'
@@ -274,11 +273,11 @@ const HomeMain = () => {
                 >
                   <strong>
                     Simulation des frais d'importation d'un vehicule d'occasion
-                    de 2023, acheté en France
+                    de 2023 acheté en France
                   </strong>
                 </a>
-              </p>
-              <p className={styles.sources}>
+              </div>
+              <div className={styles.sources}>
                 <strong>Etude de cas Côte D'Ivoire : </strong>
                 <a
                   href='/pdf/Simulation-occasion-simudouane-CI.pdf'
@@ -287,10 +286,10 @@ const HomeMain = () => {
                 >
                   <strong>
                     Simulation des frais d'importation d'un vehicule d'occasion
-                    de 2023, acheté en France
+                    de 2023 acheté en France
                   </strong>
                 </a>
-              </p>
+              </div>
             </div>
           </section>
           {/*}
