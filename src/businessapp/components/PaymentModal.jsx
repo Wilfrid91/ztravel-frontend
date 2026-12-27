@@ -8,7 +8,7 @@ const PaymentModal = ({ onClose, children }) => {
           ×
         </button>
         <div className={styles.header}>
-          <h2 className={styles.title}>Interface de paiement</h2>
+          <h2 className={styles.title}>Page de paiement</h2>
           <p className={styles.subtitle}>
             Veuillez sélectionner votre méthode de paiement préférée
           </p>

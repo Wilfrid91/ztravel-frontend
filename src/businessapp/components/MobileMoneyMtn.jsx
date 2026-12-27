@@ -36,15 +36,28 @@ const MobileMoneyMtn = ({ onClose, onDataReceived }) => {
           payload,
         },
       )
-      console.log('Paiement envoyé :', response.data)
+      toast.info(
+        'Votre transaction est en cours de traitement. Merci de patienter.',
+      )
+
+      if (process.env.REACT_APP_MODE === 'development') {
+        console.log('Paiement envoyé :', response.data)
+      }
       /*onDataReceived({
         referenceId: response.data.referenceId,
         token: response.data.token,
       })*/
-      console.log('onDataReceived before')
+
+      if (process.env.REACT_APP_MODE === 'development') {
+        console.log('onDataReceived before')
+      }
+
       onDataReceived({ referenceId: response.data.referenceId })
 
-      console.log('onDataReceived after')
+      if (process.env.REACT_APP_MODE === 'development') {
+        console.log('onDataReceived after')
+      }
+
       onClose()
     } catch (err) {
       if (err.response?.status === 401) {

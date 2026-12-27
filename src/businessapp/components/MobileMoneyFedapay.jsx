@@ -41,7 +41,14 @@ const MobileMoneyFedapay = ({ onClose, onDataReceived }) => {
           callback_url: null,
         },
       )
-      console.log('Paiement envoyé :', response.data)
+      /*toast.info(
+        'Votre transaction est en cours de traitement. Merci de patienter.',
+      )*/
+
+      if (process.env.REACT_APP_MODE === 'development') {
+        console.log('Paiement envoyé :', response.data)
+      }
+
       localStorage.setItem(
         'fedapay_transaction_id',
         response.data.transactionId,

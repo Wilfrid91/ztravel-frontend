@@ -1509,8 +1509,7 @@ const VehicleForm = forwardRef(
 
               <div className={styles.field}>
                 <label htmlFor='oceanFreight'>
-                  Prix du fret maritime{' '}
-                  <span className={styles.required}>*</span>
+                  Prix du transport <span className={styles.required}>*</span>
                 </label>
 
                 <div className={styles.inputWithUnit}>

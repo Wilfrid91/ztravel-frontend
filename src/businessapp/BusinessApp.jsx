@@ -652,11 +652,11 @@ const BusinessApp = () => {
       </div>
 
       {/* Modales de paiement */}
-      {/* Afficche les 3 methodes d paiement */}
+      {/* Affiche les 3 methodes d paiement */}
       {showPaymentMethodsModal && (
         <PaymentModal onClose={() => setShowPaymentMethodsModal(false)}>
           {/* children — via le contenu entre les balises: Tout ce qui est entre <PaymentModal> et
-           </PaymentModal> est automatiquement injecté par React dans la prop spéciale children */}
+           </PaymentModal> est automatiquement injecté par React dans la prop spéciale "children" */}
           <div className={styles.paymentMethods}>
             <button
               className={styles.paymentBtn}
