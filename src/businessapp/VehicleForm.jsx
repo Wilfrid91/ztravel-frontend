@@ -66,6 +66,22 @@ const VehicleForm = forwardRef(
     const VALID_VEHICLE_FAMILIES = ['Tourisme', 'Utilitaire', 'Poids lourd']
 
     const years = Array.from({ length: 30 }, (_, i) => CURRENT_YEAR - i)
+    const months = [
+      { value: 1, label: 'Janvier' },
+      { value: 2, label: 'Février' },
+      { value: 3, label: 'Mars' },
+      { value: 4, label: 'Avril' },
+      { value: 5, label: 'Mai' },
+      { value: 6, label: 'Juin' },
+      { value: 7, label: 'Juillet' },
+      { value: 8, label: 'Août' },
+      { value: 9, label: 'Septembre' },
+      { value: 10, label: 'Octobre' },
+      { value: 11, label: 'Novembre' },
+      { value: 12, label: 'Décembre' },
+    ]
+
+    const jours = Array.from({ length: 31 }, (_, i) => i + 1)
 
     // =========================================================
     // HELPERS
@@ -169,26 +185,73 @@ const VehicleForm = forwardRef(
 
           return ''
         }
-        case 'anneeFabrication': {
-          const value = getFieldValue(vehicle, 'anneeFabrication')
+        case 'joursPremiereImmatriculation': {
+          const value = getFieldValue(vehicle, 'moisPremiereImmatriculation')
+          if (!value) {
+            return 'Le jour de première mise en circulation est obligatoire..'
+          }
+
+          // "select" stocke Number(e.target.value), donc la valeur est un nombre (1 à 12)
+          const jours = Number(value)
+
+          if (!Number.isInteger(jours)) {
+            return 'Le jour doit être un nombre entier.'
+          }
+
+          if (jours < 1 || jours > 31) {
+            return 'Le jour doit être compris entre 1 et 31.'
+          }
+          return ''
+        }
+        case 'moisPremiereImmatriculation': {
+          const value = getFieldValue(vehicle, 'moisPremiereImmatriculation')
+          if (!value) {
+            return 'Le mois de première mise en circulation est obligatoire..'
+          }
+
+          // "select" stocke Number(e.target.value), donc la valeur est un nombre (1 à 12)
+          const mois = Number(value)
+
+          if (!Number.isInteger(mois)) {
+            return 'Le mois doit être un nombre entier.'
+          }
+
+          if (mois < 1 || mois > 12) {
+            return 'Le mois doit être compris entre 1 et 12.'
+          }
+          return ''
+        }
+
+        case 'anneePremiereImmatriculation': {
+          const value = getFieldValue(vehicle, 'anneePremiereImmatriculation')
 
           if (!value) {
-            return "L'année de fabrication est obligatoire."
+            return "L'année de première mise en circulation est obligatoire."
           }
 
           const year = Number(value)
-
           if (!Number.isInteger(year)) {
             return "L'année doit être un nombre entier."
           }
 
-          if (year < 1900 || year > CURRENT_YEAR + 1) {
-            return `L'année doit être comprise entre 1900 et ${
-              CURRENT_YEAR + 1
-            }.`
+          if (year < 1900 || year > CURRENT_YEAR) {
+            return `L'année doit être comprise entre 1900 et ${CURRENT_YEAR}.`
+          }
+
+          // Validation métier : mois futur sur l'année en cours
+          const mois = Number(
+            getFieldValue(vehicle, 'moisPremiereImmatriculation'),
+          )
+          if (
+            year === CURRENT_YEAR &&
+            mois &&
+            mois > new Date().getMonth() + 1
+          ) {
+            return 'La date de première mise en circulation ne peut pas être dans le futur.'
           }
           return ''
         }
+
         case 'motorisation': {
           if (!VALID_MOTORIZATIONS.includes(vehicle.motorisation)) {
             return 'Veuillez sélectionner une motorisation.'
@@ -361,7 +424,10 @@ const VehicleForm = forwardRef(
         'marque',
         'kilometrage',
         'puissanceFiscal',
-        'anneeFabrication',
+        'anneeFabrication', // <uniquement pour Vehicue neuf du Togo
+        'joursPremiereImmatriculation',
+        'moisPremiereImmatriculation',
+        'anneePremiereImmatriculation',
         'motorisation',
         'vehicleType',
         'longueurCm',
@@ -540,7 +606,7 @@ const VehicleForm = forwardRef(
     // =========================================================
     /**
      * handleFieldChange(0, 'devise', 'EUR')
-     * index = 0 → produit 1
+     * index = 0 → vehicule 1
      * field = 'devise'
      * value = 'EUR'
      * 
@@ -597,6 +663,58 @@ const VehicleForm = forwardRef(
           },
         }))
       }
+
+      // Véhicule avec la nouvelle valeur
+      const updatedVehicle = {
+        ...vehicles[index],
+        [field]: value,
+      }
+
+      // Vérification de la date de première immatriculation
+      if (
+        field === 'moisPremiereImmatriculation' ||
+        field === 'anneePremiereImmatriculation'
+      ) {
+        const mois = Number(
+          field === 'moisPremiereImmatriculation'
+            ? value
+            : vehicles.moisPremiereImmatriculation,
+        )
+
+        const annee = Number(
+          field === 'anneePremiereImmatriculation'
+            ? value
+            : vehicles.anneePremiereImmatriculation,
+        )
+
+        if (
+          Number.isInteger(mois) &&
+          mois >= 1 &&
+          mois <= 12 &&
+          Number.isInteger(annee) &&
+          annee > 0
+        ) {
+          const nombreJours = new Date(annee, mois, 0).getDate()
+
+          if (Number(vehicles.joursPremiereImmatriculation) > nombreJours) {
+            // Réinitialiser le jour dans la même mise à jour d'état
+            // que celle du mois ou de l'année.
+            // Réinitialiser le jour devenu invalide
+            updatedVehicle.joursPremiereImmatriculation = ''
+
+            onUpdate(index, 'joursPremiereImmatriculation', '')
+
+            // Effacer également une éventuelle ancienne erreur
+            setFieldErrors((previous) => ({
+              ...previous,
+              [index]: {
+                ...(previous[index] || {}),
+                joursPremiereImmatriculation: undefined,
+              },
+            }))
+          }
+        }
+      }
     }
 
     // =========================================================
@@ -639,7 +757,10 @@ const VehicleForm = forwardRef(
             marque: true,
             kilometrage: true,
             puissanceFiscal: true,
-            anneeFabrication: true,
+            anneeFabrication: true, // uniquement pour vehicule neuf du TOGO
+            joursPremiereImmatriculation: true,
+            moisPremiereImmatriculation: true,
+            anneePremiereImmatriculation: true,
             motorisation: true,
             vehicleType: true,
             longueurCm: true,
@@ -744,7 +865,7 @@ const VehicleForm = forwardRef(
         <div className={styles.formHeader}>
           <div className={styles.formHeaderIcon}>🚗</div>
           <div>
-            <h2>Simulateur des véhicules</h2>
+            <h2>SIMULATEURS DE DROITS DE DOUANE DE VÉHICULES</h2>
             <p>
               Renseignez les caractéristiques de vos véhicules pour calculer les
               droits de douane.
@@ -835,7 +956,7 @@ const VehicleForm = forwardRef(
                   <div className={styles.vehicleTitle}>
                     <div className={styles.vehicleNumber}>{index + 1}</div>
                     <div>
-                      <h3>Véhicule {index + 1}</h3>
+                      <h3>VÉHICULE {index + 1}</h3>
                       <p>
                         Informations générales et caractéristiques techniques
                       </p>
@@ -856,7 +977,7 @@ const VehicleForm = forwardRef(
                   <div className={styles.sectionHeader}>
                     <div className={styles.sectionIcon}>🚘</div>
                     <div>
-                      <h4>Informations générales</h4>
+                      <h4>INFORMATIONS GÉNÉRALES</h4>
                       <p>Identifiez le véhicule</p>
                     </div>
                   </div>
@@ -865,7 +986,7 @@ const VehicleForm = forwardRef(
                     {/* TYPE */}
                     <div className={styles.field}>
                       <label htmlFor={`type-${index}`}>
-                        Type <span className={styles.required}>*</span>
+                        TYPE <span className={styles.required}>*</span>
                       </label>
 
                       <select
@@ -891,7 +1012,7 @@ const VehicleForm = forwardRef(
                     {/* MARQUE */}
                     <div className={styles.field}>
                       <label htmlFor={`marque-${index}`}>
-                        Marque <span className={styles.required}>*</span>
+                        MARQUE <span className={styles.required}>*</span>
                       </label>
                       <input
                         id={`marque-${index}`}
@@ -916,14 +1037,142 @@ const VehicleForm = forwardRef(
                       <FieldError index={index} field='marque' />
                     </div>
 
-                    {/* ANNÉE */}
+                    {/* ANNÉE + MOIS + JOURS*/}
                     <div className={styles.field}>
-                      <label htmlFor={`annee-${index}`}>
-                        Date de première mise en circulation{' '}
+                      <label htmlFor={`jours-${index}`}>
+                        DATE DE PREMIERE MISE EN CIRCULATION{' '}
                         <span className={styles.required}>*</span>
                       </label>
+                      <div className={styles.dateRow}>
+                        {' '}
+                        {/* ligne flex : jours + mois + année */}
+                        <select
+                          id={`jours-${index}`}
+                          ref={(element) =>
+                            setFieldRef(
+                              `${index}-joursPremiereImmatriculation`,
+                              element,
+                            )
+                          }
+                          value={vehicle.joursPremiereImmatriculation || ''}
+                          onChange={(e) =>
+                            handleFieldChange(
+                              index,
+                              'joursPremiereImmatriculation',
+                              Number(e.target.value),
+                            )
+                          }
+                          onBlur={() =>
+                            markTouched(index, 'joursPremiereImmatriculation')
+                          }
+                          className={`${styles.input} ${getFieldClass(
+                            index,
+                            'joursPremiereImmatriculation',
+                          )}`}
+                          aria-label='Jour de première mise en circulation'
+                        >
+                          <option value='' disabled>
+                            Jour
+                          </option>
+
+                          {jours.map((jour) => (
+                            <option key={jour} value={jour}>
+                              {jour}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          id={`mois-${index}`}
+                          ref={(element) =>
+                            setFieldRef(
+                              `${index}-moisPremiereImmatriculation`,
+                              element,
+                            )
+                          }
+                          value={vehicle.moisPremiereImmatriculation || ''}
+                          onChange={(e) =>
+                            handleFieldChange(
+                              index,
+                              'moisPremiereImmatriculation',
+                              Number(e.target.value),
+                            )
+                          }
+                          onBlur={() =>
+                            markTouched(index, 'moisPremiereImmatriculation')
+                          }
+                          className={`${styles.input} ${getFieldClass(
+                            index,
+                            'moisPremiereImmatriculation',
+                          )}`}
+                          aria-label='Mois de première mise en circulation'
+                        >
+                          <option value='' disabled>
+                            Mois
+                          </option>
+
+                          {months.map((mois) => (
+                            <option key={mois.value} value={mois.value}>
+                              {mois.label}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          id={`annee-${index}`}
+                          ref={(element) =>
+                            setFieldRef(
+                              `${index}-anneePremiereImmatriculation`,
+                              element,
+                            )
+                          }
+                          value={vehicle.anneePremiereImmatriculation || ''}
+                          onChange={(e) =>
+                            handleFieldChange(
+                              index,
+                              'anneePremiereImmatriculation',
+                              Number(e.target.value),
+                            )
+                          }
+                          onBlur={() =>
+                            markTouched(index, 'anneePremiereImmatriculation')
+                          }
+                          className={`${styles.input} ${getFieldClass(
+                            index,
+                            'anneePremiereImmatriculation',
+                          )}`}
+                          aria-label='Année de première mise en circulation'
+                        >
+                          <option value='' disabled>
+                            Année
+                          </option>
+
+                          {years.map((year) => (
+                            <option key={year} value={year}>
+                              {year}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <FieldError
+                        index={index}
+                        field='joursPremiereImmatriculation'
+                      />
+                      <FieldError
+                        index={index}
+                        field='moisPremiereImmatriculation'
+                      />
+                      <FieldError
+                        index={index}
+                        field='anneePremiereImmatriculation'
+                      />
+                    </div>
+
+                    {/* ANNEE DE FABRICATION */}
+                    <div className={styles.field}>
+                      <label htmlFor={`anneeFabrication-${index}`}>
+                        ANNÉE DE FABRICATION (UNIQUEMENT POUR TOGO){' '}
+                      </label>
                       <select
-                        id={`annee-${index}`}
+                        id={`anneeFabrication-${index}`}
                         ref={(element) =>
                           setFieldRef(`${index}-anneeFabrication`, element)
                         }
@@ -940,9 +1189,10 @@ const VehicleForm = forwardRef(
                           index,
                           'anneeFabrication',
                         )}`}
+                        aria-label='Année de fabrication'
                       >
                         <option value='' disabled>
-                          Sélectionner l'année
+                          Année
                         </option>
 
                         {years.map((year) => (
@@ -957,7 +1207,7 @@ const VehicleForm = forwardRef(
                     {/* MOTORISATION */}
                     <div className={styles.field}>
                       <label htmlFor={`motorisation-${index}`}>
-                        Motorisation <span className={styles.required}>*</span>
+                        MOTORISATION <span className={styles.required}>*</span>
                       </label>
                       <select
                         id={`motorisation-${index}`}
@@ -992,7 +1242,7 @@ const VehicleForm = forwardRef(
                     {/* TYPE DE VEHICULE */}
                     <div className={styles.field}>
                       <label htmlFor={`vehicleType-${index}`}>
-                        Famille de vehicule{' '}
+                        FAMILLE DE VÉHICULE{' '}
                         <span className={styles.required}>*</span>
                       </label>
                       <select
@@ -1033,7 +1283,7 @@ const VehicleForm = forwardRef(
                   <div className={styles.sectionHeader}>
                     <div className={styles.sectionIcon}>⚙️</div>
                     <div>
-                      <h4>Caractéristiques techniques</h4>
+                      <h4>CARACTÉRISTIQUES TECHNIQUES</h4>
                       <p>Dimensions, poids et performances</p>
                     </div>
                   </div>
@@ -1042,7 +1292,7 @@ const VehicleForm = forwardRef(
                     {/* KILOMÉTRAGE */}
                     <div className={styles.field}>
                       <label htmlFor={`kilometrage-${index}`}>
-                        Kilométrage <span className={styles.required}>*</span>
+                        KILOMETRAGE <span className={styles.required}>*</span>
                       </label>
                       <div className={styles.inputWithUnit}>
                         <input
@@ -1078,7 +1328,7 @@ const VehicleForm = forwardRef(
                     {/* PUISSANCE */}
                     <div className={styles.field}>
                       <label htmlFor={`puissance-${index}`}>
-                        Puissance fiscale{' '}
+                        PUISSANCE FISCALE{' '}
                         <span className={styles.required}>*</span>
                       </label>
                       <div className={styles.inputWithUnit}>
@@ -1114,7 +1364,7 @@ const VehicleForm = forwardRef(
                     {/* DESCRIPTION */}
                     <div className={styles.field}>
                       <label htmlFor={`description-${index}`}>
-                        Description
+                        DESCRIPTION
                       </label>
                       <input
                         id={`description-${index}`}
@@ -1139,13 +1389,13 @@ const VehicleForm = forwardRef(
 
                   {/* DIMENSIONS */}
                   <div className={styles.subSectionTitle}>
-                    Dimensions du véhicule
+                    DIMENSIONS DU VÉHICULE
                   </div>
                   <div className={styles.grid3}>
                     {/* LONGUEUR */}
                     <div className={styles.field}>
                       <label htmlFor={`longueur-${index}`}>
-                        Longueur <span className='required'>*</span>
+                        LONGUEUR <span className='required'>*</span>
                       </label>
                       <div className={styles.inputWithUnit}>
                         <input
@@ -1181,7 +1431,7 @@ const VehicleForm = forwardRef(
                     {/* LARGEUR */}
                     <div className={styles.field}>
                       <label htmlFor={`largeur-${index}`}>
-                        Largeur <span className={styles.required}>*</span>
+                        LARGEUR <span className={styles.required}>*</span>
                       </label>
 
                       <div className={styles.inputWithUnit}>
@@ -1219,7 +1469,7 @@ const VehicleForm = forwardRef(
                     {/* HAUTEUR */}
                     <div className={styles.field}>
                       <label htmlFor={`hauteur-${index}`}>
-                        Hauteur <span className='required'>*</span>
+                        HAUTEUR <span className='required'>*</span>
                       </label>
 
                       <div className={styles.inputWithUnit}>
@@ -1259,7 +1509,7 @@ const VehicleForm = forwardRef(
                     {/* POIDS */}
                     <div className={styles.field}>
                       <label htmlFor={`poids-${index}`}>
-                        Poids <span className={styles.required}>*</span>
+                        POIDS <span className={styles.required}>*</span>
                       </label>
 
                       <div className={styles.inputWithUnit}>
@@ -1290,7 +1540,7 @@ const VehicleForm = forwardRef(
                     {/* QUANTITÉ */}
                     <div className={styles.field}>
                       <label htmlFor={`quantity-${index}`}>
-                        Quantité <span className={styles.required}>*</span>
+                        QUANTITÉ <span className={styles.required}>*</span>
                       </label>
                       <input
                         id={`quantity-${index}`}
@@ -1323,7 +1573,7 @@ const VehicleForm = forwardRef(
                     <div className={styles.sectionIcon}>💰</div>
 
                     <div>
-                      <h4>Prix et devise</h4>
+                      <h4>PRIX ET DEVISE</h4>
                       <p>Informations financières du véhicule</p>
                     </div>
                   </div>
@@ -1332,7 +1582,7 @@ const VehicleForm = forwardRef(
                     {/* PRIX */}
                     <div className={styles.field}>
                       <label htmlFor={`prix-${index}`}>
-                        Prix d'achat <span className={styles.required}>*</span>
+                        PRIX D'ACHAT <span className={styles.required}>*</span>
                       </label>
 
                       <input
@@ -1356,7 +1606,7 @@ const VehicleForm = forwardRef(
                     {/* DEVISE */}
                     <div className={styles.field}>
                       <label htmlFor={`devise-${index}`}>
-                        Devise <span className={styles.required}>*</span>
+                        DEVISE <span className={styles.required}>*</span>
                       </label>
                       <select
                         id={`devise-${index}`}
@@ -1386,7 +1636,7 @@ const VehicleForm = forwardRef(
 
                     {/* PRIX TOTAL */}
                     <div className={styles.field}>
-                      <label>Prix total</label>
+                      <label>PRIX TOTAL</label>
 
                       <input
                         type='number'
@@ -1410,7 +1660,7 @@ const VehicleForm = forwardRef(
                   <div className={styles.sectionHeader}>
                     <div className={styles.sectionIcon}>📷</div>
                     <div>
-                      <h4>Photo du véhicule</h4>
+                      <h4>PHOTO DU VÉHICULE</h4>
                       <p>Ajoutez une photo représentative du véhicule</p>
                     </div>
                   </div>
@@ -1499,7 +1749,7 @@ const VehicleForm = forwardRef(
             <div className={styles.sectionHeader}>
               <div className={styles.sectionIcon}>🚢</div>
               <div>
-                <h3>Fret maritime</h3>
+                <h3>FRET MARITIME</h3>
                 <p>Paramètres liés au transport international</p>
               </div>
             </div>
@@ -1509,7 +1759,7 @@ const VehicleForm = forwardRef(
 
               <div className={styles.field}>
                 <label htmlFor='oceanFreight'>
-                  Prix du transport <span className={styles.required}>*</span>
+                  PRIX DU TRANSPORT <span className={styles.required}>*</span>
                 </label>
 
                 <div className={styles.inputWithUnit}>
@@ -1535,7 +1785,7 @@ const VehicleForm = forwardRef(
               {/* ASSURANCE */}
               <div className={styles.field}>
                 <label htmlFor='insurance'>
-                  Assurance<span className={styles.required}>*</span>
+                  ASSURANCE<span className={styles.required}>*</span>
                 </label>
 
                 <input
@@ -1574,7 +1824,7 @@ const VehicleForm = forwardRef(
               {/* SHIPPING CURRENCY */}
               <div className={styles.field}>
                 <label>
-                  Devise <span className={styles.required}>*</span>
+                  DEVISE<span className={styles.required}>*</span>
                 </label>
                 <select
                   value={shipping?.devise || ''}
@@ -1606,7 +1856,7 @@ const VehicleForm = forwardRef(
 
               {/* INCOTERM */}
               <div className={styles.field}>
-                <label>Incoterm</label>
+                <label>INCOTERM</label>
                 <select
                   value={shipping?.incoterm || ''}
                   onChange={(e) => onShippingUpdate('incoterm', e.target.value)}
@@ -1634,7 +1884,7 @@ const VehicleForm = forwardRef(
 
               {/* PAYS */}
               <div className={styles.field}>
-                <label>Pays d'Importation</label>
+                <label>PAYS D'IMPORTATION</label>
                 <select
                   value={shipping?.pays || ''}
                   onChange={(e) => onShippingUpdate('pays', e.target.value)}
@@ -1643,11 +1893,11 @@ const VehicleForm = forwardRef(
                   <option value='' disabled>
                     Sélectionner un pays
                   </option>
-                  <option value='BJ'>Benin</option>
-                  <option value='CI'>Côte d'Ivoire</option>
-                  <option value='TG'>Togo</option>
-                  <option value='GH'>Ghana</option>
-                  <option value='SN'>Senegal</option>
+                  <option value='BJ'>BENIN</option>
+                  <option value='CI'>COTE D'IVOIRE</option>
+                  <option value='TG'>TOGO</option>
+                  <option value='GH'>GHANA</option>
+                  <option value='SN'>SENEGAL</option>
                 </select>
 
                 {submitted && !isValidCountry(shipping?.pays) && (

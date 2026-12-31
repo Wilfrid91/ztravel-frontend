@@ -179,39 +179,43 @@
 }
 
 /* ============================================================
-   GRILLES
+                            GRILLES
    ============================================================ */
-/*
-.grid2 {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 18px;
-}
-
-.grid3 {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin-bottom: 18px;
-}*/
 .grid2,
 .grid3 {
   display: grid;
   gap: 18px;
   margin-bottom: 18px;
+  width: 100%;
+  min-width: 0;
 }
 
 .grid2 {
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  /*grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));*/
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .grid3 {
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 }
 
+.dateRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+
+.dateRow select {
+  flex: 1 1 0; /* Permettent notamment d'éviter qu'un <select> trop large pousse l'autre hors du conteneur.*/
+  width: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
 /* ============================================================
-   SECTIONS
+                              SECTIONS
    ============================================================ */
 
 .section {
@@ -478,7 +482,7 @@ select.input {
 }
 
 /* ============================================================
-   BOUTONS PRODUIT
+                        BOUTONS PRODUIT
    ============================================================ */
 
 .btnContainer {
@@ -515,7 +519,7 @@ select.input {
 }
 
 /* ============================================================
-   BOUTON SUPPRIMER
+                          BOUTON SUPPRIMER
    ============================================================ */
 
 .deleteBtn {
@@ -787,6 +791,20 @@ select.input {
   .deleteBtn {
     width: 100%;
   }
+
+  .dateRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dateRow select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
 }
 
 /* ============================================================
@@ -826,6 +844,10 @@ select.input {
 
   .errorBadge {
     font-size: 0.7rem;
+  }
+
+  .dateRow {
+    gap: 8px;
   }
 }
 
@@ -888,22 +910,14 @@ select.input {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-
   gap: 7px;
-
   padding: 20px;
-
   box-sizing: border-box;
-
   border: 1.5px dashed #cbd5e1;
   border-radius: 12px;
-
   background: #fafbfc;
-
   cursor: pointer;
-
   text-align: center;
-
   transition:
     border-color 0.2s ease,
     background 0.2s ease,
@@ -912,14 +926,11 @@ select.input {
 
 .photoDropzone:hover {
   border-color: #1a3c8e;
-
   background: #f8faff;
-
   transform: translateY(-1px);
 }
 
 .photoDropzoneError {
   border-color: #dc2626;
-
   background: #fffafa;
 }
