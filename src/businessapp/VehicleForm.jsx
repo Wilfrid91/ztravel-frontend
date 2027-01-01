@@ -1756,7 +1756,6 @@ const VehicleForm = forwardRef(
 
             <div className={styles.grid2}>
               {/* FREIGHT */}
-
               <div className={styles.field}>
                 <label htmlFor='oceanFreight'>
                   PRIX DU TRANSPORT <span className={styles.required}>*</span>
@@ -1772,7 +1771,7 @@ const VehicleForm = forwardRef(
                     onChange={(e) =>
                       onShippingUpdate(
                         'oceanFreight',
-                        parseFloat(e.target.value) || 0,
+                        Math.max(0, parseFloat(e.target.value) || 0),
                       )
                     }
                     placeholder='0.00'
@@ -1781,11 +1780,10 @@ const VehicleForm = forwardRef(
                   />
                 </div>
               </div>
-
               {/* ASSURANCE */}
               <div className={styles.field}>
                 <label htmlFor='insurance'>
-                  ASSURANCE<span className={styles.required}>*</span>
+                  ASSURANCE <span className={styles.required}>*</span>
                 </label>
 
                 <input
@@ -1797,12 +1795,34 @@ const VehicleForm = forwardRef(
                   onChange={(e) =>
                     onShippingUpdate(
                       'insurance',
-                      parseFloat(e.target.value) || 0,
+                      Math.max(0, parseFloat(e.target.value) || 0), // Empêche d'enregistrer une valeur négative via cette saisie.
                     )
                   }
                   placeholder='0.00'
                   className={styles.input}
                   onBlur={() => markShippingTouched('insurance')}
+                />
+              </div>
+              {/* FRAIS PORTUAIRES */}
+              <div className={styles.field}>
+                <label htmlFor='otherCharges'>
+                  FRAIS PORTUAIRES (optionnel)
+                </label>
+
+                <input
+                  id='otherCharges'
+                  type='number'
+                  min='0'
+                  step='0.01'
+                  value={shipping?.otherCharges ?? 0}
+                  onChange={(e) =>
+                    onShippingUpdate(
+                      'otherCharges',
+                      Math.max(0, parseFloat(e.target.value) || 0),
+                    )
+                  }
+                  placeholder='Voir avec un commissionnaire agréé'
+                  className={styles.input}
                 />
               </div>
             </div>

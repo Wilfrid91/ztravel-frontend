@@ -102,6 +102,7 @@ const ShippingManager = {
       otherCharges: 0,
       freeOnBoardFromOriginatePort: 0,
       totalOperatingCost: 0,
+      pays: '',
     }
   },
   update(state, field, value) {
@@ -111,7 +112,7 @@ const ShippingManager = {
     return this.create()
   },
   validate(state) {
-    const required = ['devise', 'incoterm']
+    const required = ['devise', 'incoterm', 'pays']
     return required.filter(
       (field) =>
         !state[field] ||
@@ -365,15 +366,18 @@ const AVDSimulator = () => {
     )
     const oceanFreight = Number(shipping.oceanFreight) || 0
     const insurance = Number(shipping.insurance) || 0
+    const otherCharges = Number(shipping.otherCharges) || 0
     return {
       totalItems,
       oceanFreight,
       insurance,
+      otherCharges: otherCharges,
       fob: totalItems,
       total: totalItems + oceanFreight + insurance,
     }
   }
 
+  // TOTAUX DES PRODUITS ET VEHICULES
   const productTotals = calculateTotals(products, shipping)
   const vehicleTotals = calculateTotals(vehicles, shipping)
 
@@ -482,6 +486,7 @@ const AVDSimulator = () => {
     // ⭐ Correction : enrichir shipping AVANT l'appel PDF
     shipping.freeOnBoardFromOriginatePort = vehicleTotals.fob
     shipping.totalOperatingCost = vehicleTotals.total
+    shipping.otherCharges = vehicleTotals.otherCharges
 
     setLoading(true)
 
@@ -535,10 +540,6 @@ const AVDSimulator = () => {
       // Ne pas révoquer pdfUrl immédiatement :
       // le navigateur peut encore être en train de charger le PDF.
     } catch (err) {
-      console.error('Erreur handleGenerateProductPDF :', err)
-
-      const status = err.response?.status
-
       let errorData = err.response?.data
 
       // Axios retourne un Blob même lorsque le serveur envoie du JSON
@@ -551,6 +552,11 @@ const AVDSimulator = () => {
           errorData = null
         }
       }
+      // Autres erreurs
+      toast.error(
+        errorData?.msg ||
+          'Une erreur est survenue pendant la génération du PDF.',
+      )
 
       // Simulation gratuite déjà utilisée
       if (err.response?.status === 403) {
@@ -560,19 +566,12 @@ const AVDSimulator = () => {
         navigate('/register') // proposer un COMPTE
         return
       }
-      // Véhicule non éligible à l'importation
-      if (status === 422 && errorData?.code === 'VEHICLE_AGE_EXCEEDED') {
-        toast.error(errorData.msg, {
-          autoClose: 8000,
-        })
+      // Gestion des messages d'erreurs des véhicule non éligible à l'importation...
+      const message =
+        err.response?.data?.msg ||
+        'Une erreur est survenue lors de la génération du PDF.'
 
-        return
-      }
-      // Autres erreurs
-      toast.error(
-        errorData?.msg ||
-          'Une erreur est survenue pendant la génération du PDF.',
-      )
+      toast.error(message)
     } finally {
       setLoading(false)
     }
