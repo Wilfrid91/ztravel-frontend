@@ -1242,7 +1242,7 @@ const VehicleForm = forwardRef(
                     {/* TYPE DE VEHICULE */}
                     <div className={styles.field}>
                       <label htmlFor={`vehicleType-${index}`}>
-                        FAMILLE DE VÉHICULE{' '}
+                        CATÉGORIE DE VÉHICULE{' '}
                         <span className={styles.required}>*</span>
                       </label>
                       <select
@@ -1267,9 +1267,14 @@ const VehicleForm = forwardRef(
                         <option value='' disabled>
                           Sélectionner la famille
                         </option>
-                        <option value='Tourisme'>Tourisme</option>
-                        <option value='Utilitaire'>Utilitaire</option>
+                        <option value='Tourisme'>
+                          Véhicule de tourisme (VP)
+                        </option>
+                        <option value='Utilitaire'>Véhicule utilitaire</option>
                         <option value='Poids lourd'>Poids lourd</option>
+                        <option value='Vehicule special'>
+                          Véhicule spécial
+                        </option>
                       </select>
                       <FieldError index={index} field='vehicleType' />
                     </div>
@@ -1395,7 +1400,7 @@ const VehicleForm = forwardRef(
                     {/* LONGUEUR */}
                     <div className={styles.field}>
                       <label htmlFor={`longueur-${index}`}>
-                        LONGUEUR <span className='required'>*</span>
+                        LONGUEUR <span className={styles.required}>*</span>
                       </label>
                       <div className={styles.inputWithUnit}>
                         <input
@@ -1469,7 +1474,7 @@ const VehicleForm = forwardRef(
                     {/* HAUTEUR */}
                     <div className={styles.field}>
                       <label htmlFor={`hauteur-${index}`}>
-                        HAUTEUR <span className='required'>*</span>
+                        HAUTEUR <span className={styles.required}>*</span>
                       </label>
 
                       <div className={styles.inputWithUnit}>
@@ -1644,7 +1649,6 @@ const VehicleForm = forwardRef(
                         readOnly
                         className={`${styles.input} ${styles.readonly}`}
                       />
-
                       <span className={styles.fieldHint}>
                         Calculé automatiquement
                       </span>
@@ -1844,7 +1848,7 @@ const VehicleForm = forwardRef(
               {/* SHIPPING CURRENCY */}
               <div className={styles.field}>
                 <label>
-                  DEVISE<span className={styles.required}>*</span>
+                  DEVISE <span className={styles.required}>*</span>
                 </label>
                 <select
                   value={shipping?.devise || ''}
@@ -1876,7 +1880,9 @@ const VehicleForm = forwardRef(
 
               {/* INCOTERM */}
               <div className={styles.field}>
-                <label>INCOTERM</label>
+                <label>
+                  INCOTERM <span className={styles.required}>*</span>
+                </label>
                 <select
                   value={shipping?.incoterm || ''}
                   onChange={(e) => onShippingUpdate('incoterm', e.target.value)}
@@ -1904,7 +1910,9 @@ const VehicleForm = forwardRef(
 
               {/* PAYS */}
               <div className={styles.field}>
-                <label>PAYS D'IMPORTATION</label>
+                <label>
+                  PAYS D'IMPORTATION <span className={styles.required}>*</span>
+                </label>
                 <select
                   value={shipping?.pays || ''}
                   onChange={(e) => onShippingUpdate('pays', e.target.value)}
@@ -1935,7 +1943,9 @@ const VehicleForm = forwardRef(
           <div className={styles.actions}>
             <div className={styles.actionsInfo}>
               <span className={styles.required}>*</span>
-              <span>Champs obligatoires</span>
+              <span>
+                <strong>Champs obligatoires</strong>
+              </span>
             </div>
             <button
               type='submit'

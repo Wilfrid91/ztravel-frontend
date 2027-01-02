@@ -140,11 +140,11 @@ const HomeMain = () => {
                 <div className={styles.field}>
                   <label>Pays de destination</label>
                   <select>
-                    <option>Bénin</option>
-                    <option>Côte d'Ivoire</option>
-                    <option>Togo</option>
-                    <option>Ghana</option>
-                    <option>Sénégal</option>
+                    <option>BÉNIN</option>
+                    <option>CÔTE D'IVOIRE</option>
+                    <option>TOGO</option>
+                    <option>GHANA</option>
+                    <option>SÉNÉGAL</option>
                   </select>
                 </div>
                 <div className={styles.field}>

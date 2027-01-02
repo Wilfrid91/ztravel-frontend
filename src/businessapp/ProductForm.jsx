@@ -551,7 +551,7 @@ const ProductForm = forwardRef(
         <div className={styles.formHeader}>
           <div className={styles.formHeaderIcon}>📦</div>
           <div>
-            <h2>Gestion des produits</h2>
+            <h2>GESTION DES PRODUITS</h2>
             <p>
               Renseignez les caractéristiques de vos produits pour calculer les
               droits de douane.
@@ -609,7 +609,7 @@ const ProductForm = forwardRef(
             <div className={styles.sectionHeader}>
               <div className={styles.sectionIcon}>🚢</div>
               <div>
-                <h3>Fret maritime</h3>
+                <h3>FRET MARITIME</h3>
                 <p>Informations nécessaires au calcul des droits et taxes.</p>
               </div>
             </div>
@@ -617,7 +617,7 @@ const ProductForm = forwardRef(
             {/* FRET + ASSURANCE */}
             <div className={styles.grid2}>
               <Field
-                label='Prix du transport'
+                label='PRIX DU TRANSPORT'
                 required
                 error={
                   hasShippingError('oceanFreight')
@@ -642,7 +642,7 @@ const ProductForm = forwardRef(
               </Field>
 
               <Field
-                label='Assurance'
+                label='ASSURANCE'
                 required
                 error={
                   hasShippingError('insurance')
@@ -669,7 +669,7 @@ const ProductForm = forwardRef(
 
             {/* TOTAUX */}
             <div className={styles.grid2}>
-              <Field label='Total FOB'>
+              <Field label='TOTAL PRODUIT'>
                 <input
                   type='number'
                   value={totals.fob ?? 0}
@@ -678,7 +678,7 @@ const ProductForm = forwardRef(
                 />
               </Field>
 
-              <Field label='Total CIF'>
+              <Field label='TOTAL COUT ASSURANCE FRET (CIF/CAF)'>
                 <input
                   type='number'
                   value={totals.total ?? 0}
@@ -691,7 +691,7 @@ const ProductForm = forwardRef(
             {/* DEVISE + INCOTERM */}
             <div className={styles.grid2}>
               <Field
-                label='Devise'
+                label='DEVISE'
                 required
                 error={
                   hasShippingError('devise') ? shippingErrors.devise : null
@@ -708,7 +708,7 @@ const ProductForm = forwardRef(
               </Field>
 
               <Field
-                label='Incoterm'
+                label='INCOTERM'
                 required
                 error={
                   hasShippingError('incoterm') ? shippingErrors.incoterm : null
@@ -735,7 +735,7 @@ const ProductForm = forwardRef(
 
               {/* PAYS D'IMPORTATION */}
               <Field
-                label="Pays d'Importation"
+                label="PAYS D'IMPORTATION"
                 required
                 error={hasShippingError('pays') ? shippingErrors.pays : null}
               >

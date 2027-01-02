@@ -223,7 +223,7 @@ const ProductRow = ({
         <div className={styles.productTitle}>
           <div className={styles.productNumber}>{index + 1}</div>
           <div>
-            <h3>Produit {index + 1}</h3>
+            <h3>PRODUIT {index + 1}</h3>
             <p>Informations générales et caractéristiques techniques</p>
           </div>
         </div>
@@ -239,13 +239,13 @@ const ProductRow = ({
       <section className={styles.formSection}>
         <SectionHeader
           icon='⚙️'
-          title='Caractéristiques techniques'
+          title='CARACTÉRISTIQUES TECHNIQUES'
           description='Dimensions et poids du produit'
         />
 
         <div className={styles.grid2}>
           <Field
-            label='Nom'
+            label='NOM'
             required
             error={hasFieldError('nom') ? errors.nom : null}
             hint={product.nom ? `${product.nom.length}/200 caractères` : null}
@@ -311,7 +311,7 @@ const ProductRow = ({
           )}
 
           <Field
-            label='Description'
+            label='DESCRIPTION'
             required
             error={hasFieldError('description') ? errors.description : null}
             hint={
@@ -332,10 +332,10 @@ const ProductRow = ({
         </div>
 
         {/* DIMENSIONS */}
-        <div className={styles.sectionTitle}>Dimensions</div>
+        <div className={styles.sectionTitle}>DIMENSIONS</div>
         <div className={styles.grid3}>
           <Field
-            label='Longueur'
+            label='LONGUEUR'
             required
             error={hasFieldError('longueurCm') ? errors.longueurCm : null}
           >
@@ -352,7 +352,7 @@ const ProductRow = ({
           </Field>
 
           <Field
-            label='Largeur'
+            label='LARGEUR'
             required
             error={hasFieldError('largeurCm') ? errors.largeurCm : null}
           >
@@ -369,7 +369,7 @@ const ProductRow = ({
           </Field>
 
           <Field
-            label='Hauteur'
+            label='HAUTEUR'
             required
             error={hasFieldError('hauteurCm') ? errors.hauteurCm : null}
           >
@@ -389,7 +389,7 @@ const ProductRow = ({
         {/* POIDS / QUANTITÉ / COLIS */}
         <div className={styles.grid3}>
           <Field
-            label='Poids'
+            label='POIDS'
             required
             error={hasFieldError('poidsKg') ? errors.poidsKg : null}
           >
@@ -406,7 +406,7 @@ const ProductRow = ({
           </Field>
 
           <Field
-            label='Quantité'
+            label='QUANTITÉ'
             required
             error={hasFieldError('quantity') ? errors.quantity : null}
           >
@@ -424,7 +424,7 @@ const ProductRow = ({
           </Field>
 
           <Field
-            label='Nombre de colis'
+            label='NOMBRE DE COLIS'
             required
             error={hasFieldError('numberOfBox') ? errors.numberOfBox : null}
           >
@@ -447,13 +447,13 @@ const ProductRow = ({
       <section className={styles.formSection}>
         <SectionHeader
           icon='💰'
-          title='Prix et devise'
+          title='PRIX ET DEVISE'
           description='Informations financières du produit'
         />
 
         <div className={styles.grid3}>
           <Field
-            label='Prix unitaire'
+            label='PRIX UNITAIRE'
             required
             error={hasFieldError('prix') ? errors.prix : null}
           >
@@ -469,7 +469,7 @@ const ProductRow = ({
           </Field>
 
           <Field
-            label='Devise'
+            label='DEVISE'
             required
             error={hasFieldError('devise') ? errors.devise : null}
           >
@@ -480,7 +480,7 @@ const ProductRow = ({
             />
           </Field>
 
-          <Field label='Prix total' hint='Calculé automatiquement'>
+          <Field label='PRIX TOTAL' hint='Calculé automatiquement'>
             <input
               type='number'
               value={product.prixTotal ?? 0}
@@ -495,7 +495,7 @@ const ProductRow = ({
       <section className={styles.formSection}>
         <SectionHeader
           icon='📷'
-          title='Photo du produit'
+          title='PHOTO DU PRODUIT'
           description='Ajoutez une photo représentative du produit'
         />
         <div className={styles.field}>
